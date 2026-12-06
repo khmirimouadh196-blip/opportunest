@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1690" height="900" viewBox="0 0 1690 900" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1690" height="900" fill="#ffffff"/>
+<defs>
+<marker id="open" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333" stroke-width="1.5"/></marker>
+<marker id="fill" markerWidth="13" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1 L12,6 L0,11 z" fill="#222"/></marker>
+<marker id="fat" markerWidth="20" markerHeight="20" refX="16" refY="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,2 L18,10 L0,18 z" fill="#1f3a68"/></marker>
+<symbol id="cmp" viewBox="0 0 20 22"><rect x="5" y="1" width="14" height="20" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/><rect x="1" y="5" width="8" height="4" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/><rect x="1" y="13" width="8" height="4" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/></symbol>
+<symbol id="art" viewBox="0 0 18 22"><path d="M1,1 H11 L17,7 V21 H1 Z" fill="#fff" stroke="#7a6320" stroke-width="1.3"/><path d="M11,1 V7 H17" fill="none" stroke="#7a6320" stroke-width="1.3"/></symbol>
+</defs>
+<text x="845.0" y="44" font-size="26" font-weight="bold" text-anchor="middle" fill="#1f3a68">OpportuNest – Deployment Diagram (physical view)</text>
+<text x="845.0" y="70" font-size="14" font-style="italic" text-anchor="middle" fill="#5a5a5a">nodes, execution environments, artifacts and communication paths</text>
+<polygon points="30,230 48,212 438,212 420,230" fill="#d9e4f2" stroke="#1f3a68" stroke-width="1.5"/>
+<polygon points="420,230 438,212 438,682 420,700" fill="#c4d4ea" stroke="#1f3a68" stroke-width="1.5"/>
+<rect x="30" y="230" width="390" height="470" rx="0" fill="#f4f8fd" stroke="#1f3a68" stroke-width="1.5"/>
+<text x="225.0" y="254" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«device»</text>
+<text x="225.0" y="275" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">User PC / phone</text>
+<text x="225.0" y="294" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">student, club member or admin</text>
+<rect x="55" y="310" width="340" height="370" rx="6" fill="#fff" stroke="#2c5c9c" stroke-width="1.4"/>
+<text x="225.0" y="330" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«executionEnvironment»</text>
+<text x="225.0" y="349" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Web browser (Chrome / Edge / Firefox)</text>
+<rect x="75" y="370" width="300" height="80" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="351" y="377" width="16" height="20"/>
+<text x="225.0" y="391.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="225.0" y="409.5" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">frontend pages (*.html)</text>
+<text x="225.0" y="425.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">index, opportunities, bookmarks,</text>
+<text x="225.0" y="439.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">applications, manage, profile</text>
+<rect x="75" y="480" width="300" height="70" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="351" y="487" width="16" height="20"/>
+<text x="225.0" y="503.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="225.0" y="521.5" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">js/api.js · auth.js · layout.js</text>
+<text x="225.0" y="537.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">+ css/style.css</text>
+<rect x="75" y="580" width="300" height="70" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="351" y="587" width="16" height="20"/>
+<text x="225.0" y="603.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«storage»</text>
+<text x="225.0" y="621.5" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">localStorage</text>
+<text x="225.0" y="637.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">opportunest_token (JWT), opportunest_user</text>
+<path d="M225,450 L225,480" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="233" y="469" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#8a2b2b">«use»</text>
+<path d="M225,550 L225,580" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="233" y="569" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#8a2b2b">«use»</text>
+<polygon points="600,170 618,152 1078,152 1060,170" fill="#d9e4f2" stroke="#1f3a68" stroke-width="1.5"/>
+<polygon points="1060,170 1078,152 1078,752 1060,770" fill="#c4d4ea" stroke="#1f3a68" stroke-width="1.5"/>
+<rect x="600" y="170" width="460" height="600" rx="0" fill="#f4f8fd" stroke="#1f3a68" stroke-width="1.5"/>
+<text x="830.0" y="194" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«device»</text>
+<text x="830.0" y="215" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">Application server</text>
+<text x="830.0" y="234" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">demo: the team laptop (localhost)</text>
+<rect x="625" y="250" width="410" height="500" rx="6" fill="#fff" stroke="#2c5c9c" stroke-width="1.4"/>
+<text x="830.0" y="270" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«executionEnvironment»</text>
+<text x="830.0" y="289" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Node.js runtime</text>
+<rect x="645" y="295" width="370" height="65" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="991" y="302" width="16" height="20"/>
+<text x="830.0" y="316.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="830.0" y="334.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">server.js</text>
+<text x="830.0" y="350.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Express app · listens on port 3000</text>
+<rect x="645" y="385" width="370" height="85" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="991" y="392" width="16" height="20"/>
+<text x="830.0" y="409.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="830.0" y="427.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">backend/ modules</text>
+<text x="830.0" y="443.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">controllers/ services/ repositories/ models/</text>
+<text x="830.0" y="457.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">factories/ observers/ db/ middleware/ utils/</text>
+<rect x="645" y="495" width="370" height="65" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="991" y="502" width="16" height="20"/>
+<text x="830.0" y="516.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="830.0" y="534.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">node_modules/</text>
+<text x="830.0" y="550.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">express 4 · mysql2 3 (npm install)</text>
+<rect x="645" y="585" width="370" height="65" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="991" y="592" width="16" height="20"/>
+<text x="830.0" y="606.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="830.0" y="624.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">config.js</text>
+<text x="830.0" y="640.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">port, database login, JWT secret</text>
+<rect x="645" y="675" width="370" height="62" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="991" y="682" width="16" height="20"/>
+<text x="830.0" y="694.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="830.0" y="712.5" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">frontend/ (static files)</text>
+<text x="830.0" y="728.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">sent to the browser by express.static</text>
+<path d="M830,360 L830,385" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M830,470 L830,495" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M645,430 L633,430 L633,617 L645,617" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M1015,327 L1027,327 L1027,706 L1015,706" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="1016" y="520" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#8a2b2b" transform="rotate(90 1016 520)">«serve»</text>
+<polygon points="1200,240 1218,222 1658,222 1640,240" fill="#d9e4f2" stroke="#1f3a68" stroke-width="1.5"/>
+<polygon points="1640,240 1658,222 1658,652 1640,670" fill="#c4d4ea" stroke="#1f3a68" stroke-width="1.5"/>
+<rect x="1200" y="240" width="440" height="430" rx="0" fill="#f4f8fd" stroke="#1f3a68" stroke-width="1.5"/>
+<text x="1420.0" y="264" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«device»</text>
+<text x="1420.0" y="285" font-size="17" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">Database server</text>
+<text x="1420.0" y="304" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">demo: the same laptop (XAMPP)</text>
+<rect x="1225" y="320" width="390" height="320" rx="6" fill="#fff" stroke="#2c5c9c" stroke-width="1.4"/>
+<text x="1420.0" y="340" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«executionEnvironment»</text>
+<text x="1420.0" y="359" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">MySQL / MariaDB — port 3306</text>
+<rect x="1245" y="380" width="350" height="115" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="1571" y="387" width="16" height="20"/>
+<text x="1420.0" y="412.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«schema»</text>
+<text x="1420.0" y="430.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">opportunest</text>
+<text x="1420.0" y="446.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">users · opportunities · bookmarks</text>
+<text x="1420.0" y="460.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">applications · notifications</text>
+<text x="1420.0" y="474.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">(foreign keys, UNIQUE pairs)</text>
+<rect x="1245" y="530" width="350" height="80" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
+<use href="#art" x="1571" y="537" width="16" height="20"/>
+<text x="1420.0" y="558.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
+<text x="1420.0" y="576.5" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">database/schema.sql + seed.sql</text>
+<text x="1420.0" y="592.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">run by setup.js (npm run setup)</text>
+<path d="M1420,530 L1420,495" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="1428" y="518" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#8a2b2b">«create»</text>
+<path d="M438,450 L600,450" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="464.2" y="424.0" width="109.7" height="17.0" fill="#fff" fill-opacity="0.95"/>
+<text x="519" y="436" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">HTTP (port 3000)</text>
+<rect x="460.1" y="460.5" width="117.8" height="16.5" fill="#fff" fill-opacity="0.95"/>
+<text x="519" y="472" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">pages + JSON + JWT</text>
+<text x="446" y="490" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">0..*</text>
+<text x="592" y="490" font-size="11" font-weight="normal" font-style="normal" text-anchor="end" fill="#1b1b1b">1</text>
+<path d="M1078,450 L1200,450" fill="none" stroke="#222" stroke-width="2"/>
+<rect x="1077.7" y="424.0" width="122.6" height="17.0" fill="#fff" fill-opacity="0.95"/>
+<text x="1139" y="436" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">TCP/IP (port 3306)</text>
+<rect x="1092.5" y="460.5" width="92.9" height="16.5" fill="#fff" fill-opacity="0.95"/>
+<text x="1139" y="472" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">SQL via mysql2</text>
+<text x="1086" y="490" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">1</text>
+<text x="1192" y="490" font-size="11" font-weight="normal" font-style="normal" text-anchor="end" fill="#1b1b1b">1</text>
+<rect x="30" y="800" width="1630" height="70" rx="4" fill="#f5f5f5" stroke="#bbb" stroke-width="1"/>
+<text x="46" y="828" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with &quot;npm start&quot;, and the app is opened at http://localhost:3000.</text>
+<text x="46" y="850" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">The tiers only talk over the network (HTTP, TCP 3306), so each node can be moved to its own machine by changing config.js. No mail server is used yet: emails are simulated in the console.</text>
+</svg>

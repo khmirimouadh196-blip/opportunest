@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – My applications</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>My applications</h1>
+    <p class="muted">Change the status when something happens. You get a notification each time (Observer pattern).</p>
+    <div id="message"></div>
+    <div id="content"></div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require('STUDENT');
+    renderNavbar('applications.html');
+    const message = document.getElementById('message');
+
+    function statusOptions(current) {
+      return Object.entries(STATUS_LABEL)
+        .map(([value, label]) => `<option value="${value}" ${value === current ? 'selected' : ''}>${label}</option>`).join('');
+    }
+
+    async function load() {
+      try {
+        const list = await api('GET', '/applications');
+        document.getElementById('content').innerHTML = list.length ? `
+          <table>
+            <thead><tr><th>Opportunity</th><th>Deadline</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+            <tbody>${list.map((a) => `
+              <tr>
+                <td><b>${escapeHtml(a.title)}</b><br><span class="muted">${escapeHtml(a.organization)} · ${TYPE_LABEL[a.type]}</span></td>
+                <td>${formatDate(a.deadline)}</td>
+                <td><span class="status ${a.status}">${STATUS_LABEL[a.status]}</span><br>
+                    <select id="status-${a.id}" style="margin-top:6px">${statusOptions(a.status)}</select></td>
+                <td><input id="notes-${a.id}" value="${escapeHtml(a.notes || '')}" placeholder="Add a note"></td>
+                <td style="white-space:nowrap">
+                  <button class="btn small" data-save="${a.id}">Save</button>
+                  <button class="btn small red" data-remove="${a.id}">Remove</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>`
+          : '<div class="empty">You are not tracking any application yet. Click "Track application" on an opportunity.</div>';
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    }
+
+    document.getElementById('content').onclick = async (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      try {
+        if (button.dataset.save) {
+          const id = button.dataset.save;
+          await api('PATCH', `/applications/${id}`, {
+            status: document.getElementById(`status-${id}`).value,
+            notes: document.getElementById(`notes-${id}`).value,
+          });
+          showMessage(message, 'Saved. Check the 🔔 bell for your notification.', 'success');
+          await load();
+          loadNotifications();
+        } else if (button.dataset.remove) {
+          await api('DELETE', `/applications/${button.dataset.remove}`);
+          load();
+        }
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+
+    if (user) load();
+  </script>
+</body>
+</html>

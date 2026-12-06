@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Profile</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container" style="max-width:620px">
+    <h1>My profile</h1>
+    <div id="message"></div>
+    <form class="card" id="form">
+      <div class="form-row"><label>Email</label><input id="email" disabled></div>
+      <div class="form-row"><label for="fullName">Full name</label><input id="fullName" required></div>
+      <div class="two-cols">
+        <div class="form-row"><label for="field">Field of study</label><input id="field"></div>
+        <div class="form-row"><label for="level">Level</label><input id="level"></div>
+      </div>
+      <div class="form-row"><label for="interests">Interests</label><input id="interests" placeholder="web, AI, robotics"></div>
+      <button class="btn" type="submit">Save profile</button>
+    </form>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require();
+    renderNavbar('profile.html');
+    const message = document.getElementById('message');
+
+    async function load() {
+      const p = await api('GET', '/users/me');
+      document.getElementById('email').value = p.email;
+      document.getElementById('fullName').value = p.full_name;
+      document.getElementById('field').value = p.field || '';
+      document.getElementById('level').value = p.level || '';
+      document.getElementById('interests').value = p.interests || '';
+    }
+
+    document.getElementById('form').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const p = await api('PUT', '/users/me', {
+          fullName: document.getElementById('fullName').value,
+          field: document.getElementById('field').value,
+          level: document.getElementById('level').value,
+          interests: document.getElementById('interests').value,
+        });
+        Auth.save({ token: Auth.token(), user: { ...Auth.user(), fullName: p.full_name } });
+        showMessage(message, 'Profile saved.', 'success');
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+
+    if (user) load().catch((err) => showMessage(message, err.message));
+  </script>
+</body>
+</html>

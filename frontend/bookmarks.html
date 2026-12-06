@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Bookmarks</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>My bookmarks</h1>
+    <p class="muted">Opportunities you saved, sorted by deadline.</p>
+    <div id="message"></div>
+    <div class="grid" id="list"></div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require('STUDENT');
+    renderNavbar('bookmarks.html');
+    const message = document.getElementById('message');
+
+    async function load() {
+      try {
+        const list = await api('GET', '/bookmarks');
+        document.getElementById('list').innerHTML = list.length ? list.map((o) => {
+          const left = daysLeft(o.deadline);
+          return `
+          <article class="card opp">
+            <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span>
+              <span class="${left <= 7 ? 'deadline-soon' : 'muted'}" style="font-size:.85rem">
+                ${left < 0 ? 'Closed' : left === 0 ? 'Closes today' : left + ' days left'}</span></div>
+            <h3>${escapeHtml(o.title)}</h3>
+            <div class="muted">${escapeHtml(o.organization)}</div>
+            <div class="meta"><span>📍 ${escapeHtml(o.location || '—')}</span><span>⏰ ${formatDate(o.deadline)}</span></div>
+            <div class="actions">
+              ${o.link ? `<a class="btn small secondary" href="${escapeHtml(o.link)}" target="_blank" rel="noopener">Official page ↗</a>` : ''}
+              <button class="btn small" data-track="${o.id}">Track application</button>
+              <button class="btn small red" data-remove="${o.id}">Remove</button>
+            </div>
+          </article>`;
+        }).join('') : '<div class="empty" style="grid-column:1/-1">No bookmarks yet. Go to <a href="opportunities.html">Opportunities</a> and click ☆ Bookmark.</div>';
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    }
+
+    document.getElementById('list').onclick = async (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      try {
+        if (button.dataset.remove) {
+          await api('DELETE', `/bookmarks/${button.dataset.remove}`);
+          load();
+        } else if (button.dataset.track) {
+          await api('POST', '/applications', { opportunityId: Number(button.dataset.track) });
+          showMessage(message, 'Added to "My applications".', 'success');
+        }
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+
+    if (user) load();
+  </script>
+</body>
+</html>

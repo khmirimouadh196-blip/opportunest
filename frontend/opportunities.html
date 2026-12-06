@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Opportunities</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Opportunities</h1>
+    <p class="muted">Internships, hackathons and scholarships that are still open.</p>
+
+    <form class="filters card" id="filters">
+      <div><label for="q">Search</label><input id="q" placeholder="Title, organization..."></div>
+      <div><label for="type">Type</label>
+        <select id="type"><option value="">All types</option><option value="INTERNSHIP">Internship</option>
+          <option value="HACKATHON">Hackathon</option><option value="SCHOLARSHIP">Scholarship</option></select>
+      </div>
+      <div><label for="field">Field</label><input id="field" placeholder="e.g. Computer"></div>
+      <div><label for="location">Location</label><input id="location" placeholder="e.g. Tunis"></div>
+      <div><label for="deadline">Deadline before</label><input id="deadline" type="date"></div>
+      <div><button class="btn" type="submit">Search</button></div>
+    </form>
+
+    <div id="message"></div>
+    <p class="muted" id="count"></p>
+    <div class="grid" id="list"></div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require();
+    renderNavbar('opportunities.html');
+    const isStudent = user && user.role === 'STUDENT';
+    const message = document.getElementById('message');
+    let bookmarked = new Set();
+    let tracked = new Set();
+
+    function extraInfo(o) {
+      if (o.type === 'INTERNSHIP') return `${o.duration_months ? o.duration_months + ' months · ' : ''}${o.paid ? 'Paid' : 'Unpaid'}`;
+      if (o.type === 'HACKATHON') return `${o.event_date ? 'Event on ' + formatDate(o.event_date) : ''}${o.max_team_size ? ' · teams of ' + o.max_team_size : ''}`;
+      return `${o.country || ''}${o.amount ? ' · ' + Number(o.amount).toLocaleString() + ' TND' : ''}`;
+    }
+
+    function card(o) {
+      const left = daysLeft(o.deadline);
+      const studentButtons = isStudent ? `
+        <button class="btn small ${bookmarked.has(o.id) ? 'green' : 'secondary'}" data-bookmark="${o.id}">
+          ${bookmarked.has(o.id) ? '★ Saved' : '☆ Bookmark'}</button>
+        <button class="btn small ${tracked.has(o.id) ? 'green' : ''}" data-track="${o.id}" ${tracked.has(o.id) ? 'disabled' : ''}>
+          ${tracked.has(o.id) ? '✔ Tracked' : 'Track application'}</button>` : '';
+      return `
+        <article class="card opp">
+          <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span>
+            <span class="${left <= 7 ? 'deadline-soon' : 'muted'}" style="font-size:.85rem">${left === 0 ? 'Closes today' : left + ' days left'}</span></div>
+          <h3>${escapeHtml(o.title)}</h3>
+          <div class="muted">${escapeHtml(o.organization)}</div>
+          <div class="meta"><span>📍 ${escapeHtml(o.location || '—')}</span><span>🎓 ${escapeHtml(o.field || '—')}</span>
+            <span>⏰ ${formatDate(o.deadline)}</span></div>
+          <div class="details hidden" id="details-${o.id}">
+            <p>${escapeHtml(o.description)}</p>
+            <p class="muted">${escapeHtml(extraInfo(o))}</p>
+            ${o.link ? `<a href="${escapeHtml(o.link)}" target="_blank" rel="noopener">Official page ↗</a>` : ''}
+          </div>
+          <div class="actions">
+            <button class="btn small secondary" data-details="${o.id}">Details</button>
+            ${studentButtons}
+          </div>
+        </article>`;
+    }
+
+    async function load() {
+      const params = new URLSearchParams();
+      for (const id of ['q', 'type', 'field', 'location', 'deadline']) {
+        const value = document.getElementById(id).value.trim();
+        if (value) params.set(id, value);
+      }
+      try {
+        const list = await api('GET', `/opportunities?${params}`);
+        document.getElementById('count').textContent = `${list.length} opportunit${list.length === 1 ? 'y' : 'ies'} found`;
+        document.getElementById('list').innerHTML = list.length
+          ? list.map(card).join('')
+          : '<div class="empty" style="grid-column:1/-1">No opportunities match your filters.</div>';
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    }
+
+    async function init() {
+      if (isStudent) {
+        const [bookmarks, applications] = await Promise.all([api('GET', '/bookmarks'), api('GET', '/applications')]);
+        bookmarked = new Set(bookmarks.map((b) => b.id));
+        tracked = new Set(applications.map((a) => a.opportunity_id));
+      }
+      load();
+    }
+
+    document.getElementById('filters').onsubmit = (e) => { e.preventDefault(); load(); };
+
+    document.getElementById('list').onclick = async (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      try {
+        if (button.dataset.details) {
+          document.getElementById(`details-${button.dataset.details}`).classList.toggle('hidden');
+        } else if (button.dataset.bookmark) {
+          const id = Number(button.dataset.bookmark);
+          if (bookmarked.has(id)) { await api('DELETE', `/bookmarks/${id}`); bookmarked.delete(id); }
+          else { await api('POST', '/bookmarks', { opportunityId: id }); bookmarked.add(id); }
+          load();
+        } else if (button.dataset.track) {
+          const id = Number(button.dataset.track);
+          await api('POST', '/applications', { opportunityId: id });
+          tracked.add(id);
+          showMessage(message, 'Added to "My applications".', 'success');
+          load();
+        }
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+
+    if (user) init().catch((err) => showMessage(message, err.message));
+  </script>
+</body>
+</html>

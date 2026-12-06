@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Manage listings</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Manage listings</h1>
+    <p class="muted" id="intro"></p>
+    <div id="message"></div>
+
+    <section id="pendingSection" class="hidden" style="margin-bottom:28px">
+      <h2>Waiting for validation</h2>
+      <div id="pending"></div>
+    </section>
+
+    <div class="two-cols" style="align-items:start">
+      <section class="card">
+        <h2 id="formTitle" style="margin-top:0">Add a listing</h2>
+        <form id="form">
+          <div class="form-row"><label for="f-type">Type</label>
+            <select id="f-type"><option value="INTERNSHIP">Internship</option><option value="HACKATHON">Hackathon</option>
+              <option value="SCHOLARSHIP">Scholarship</option></select></div>
+          <div class="form-row"><label for="f-title">Title *</label><input id="f-title" required></div>
+          <div class="form-row"><label for="f-organization">Organization *</label><input id="f-organization" required></div>
+          <div class="two-cols">
+            <div class="form-row"><label for="f-field">Field</label><input id="f-field"></div>
+            <div class="form-row"><label for="f-location">Location</label><input id="f-location"></div>
+          </div>
+          <div class="two-cols">
+            <div class="form-row"><label for="f-deadline">Deadline *</label><input id="f-deadline" type="date" required></div>
+            <div class="form-row"><label for="f-link">Link</label><input id="f-link" type="url" placeholder="https://..."></div>
+          </div>
+          <div class="form-row"><label for="f-description">Description</label><textarea id="f-description"></textarea></div>
+
+          <!-- Fields that depend on the type (each type is built by its own factory) -->
+          <div class="two-cols type-fields" data-for="INTERNSHIP">
+            <div class="form-row"><label for="f-duration_months">Duration (months)</label><input id="f-duration_months" type="number" min="1" max="12"></div>
+            <div class="form-row"><label for="f-paid">Paid?</label><select id="f-paid"><option value="true">Yes</option><option value="false">No</option></select></div>
+          </div>
+          <div class="two-cols type-fields hidden" data-for="HACKATHON">
+            <div class="form-row"><label for="f-event_date">Event date</label><input id="f-event_date" type="date"></div>
+            <div class="form-row"><label for="f-max_team_size">Max team size</label><input id="f-max_team_size" type="number" min="1"></div>
+          </div>
+          <div class="two-cols type-fields hidden" data-for="SCHOLARSHIP">
+            <div class="form-row"><label for="f-country">Country</label><input id="f-country"></div>
+            <div class="form-row"><label for="f-amount">Amount (TND)</label><input id="f-amount" type="number" min="0"></div>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="submit" id="submitButton">Publish</button>
+            <button class="btn secondary hidden" type="button" id="cancelEdit">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <h2 style="margin-top:0">My listings</h2>
+        <div id="mine"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require('CLUB_MEMBER', 'ADMIN');
+    renderNavbar('manage.html');
+    const message = document.getElementById('message');
+    const isAdmin = user && user.role === 'ADMIN';
+    const FIELDS = ['title', 'organization', 'field', 'location', 'deadline', 'link', 'description',
+                    'duration_months', 'paid', 'event_date', 'max_team_size', 'country', 'amount'];
+    let editingId = null;
+    let myListings = [];
+
+    document.getElementById('intro').textContent = isAdmin
+      ? 'As admin, your listings are published directly, and you validate the listings of club members.'
+      : 'Your listings are visible to students after an admin validates them.';
+
+    // Show only the fields of the selected type
+    const typeSelect = document.getElementById('f-type');
+    function updateTypeFields() {
+      document.querySelectorAll('.type-fields').forEach((el) => el.classList.toggle('hidden', el.dataset.for !== typeSelect.value));
+    }
+    typeSelect.onchange = updateTypeFields;
+
+    function row(o, adminButtons) {
+      return `<div class="card" style="margin-bottom:10px">
+        <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span><span class="status ${o.status}">${o.status}</span></div>
+        <h3 style="margin:8px 0 2px">${escapeHtml(o.title)}</h3>
+        <div class="muted">${escapeHtml(o.organization)} · deadline ${formatDate(o.deadline)}</div>
+        <div class="actions">${adminButtons
+          ? `<button class="btn small green" data-validate="${o.id}">Validate</button><button class="btn small red" data-reject="${o.id}">Reject</button>`
+          : `<button class="btn small secondary" data-edit="${o.id}">Edit</button><button class="btn small red" data-delete="${o.id}">Delete</button>`}
+        </div></div>`;
+    }
+
+    async function load() {
+      try {
+        myListings = await api('GET', '/opportunities/mine');
+        document.getElementById('mine').innerHTML = myListings.length
+          ? myListings.map((o) => row(o, false)).join('') : '<div class="empty">No listings yet.</div>';
+        if (isAdmin) {
+          const pending = await api('GET', '/opportunities/pending');
+          document.getElementById('pendingSection').classList.remove('hidden');
+          document.getElementById('pending').innerHTML = pending.length
+            ? `<div class="grid">${pending.map((o) => row(o, true)).join('')}</div>`
+            : '<div class="empty">Nothing to validate. 🎉</div>';
+        }
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    }
+
+    function resetForm() {
+      editingId = null;
+      document.getElementById('form').reset();
+      document.getElementById('formTitle').textContent = 'Add a listing';
+      document.getElementById('submitButton').textContent = 'Publish';
+      document.getElementById('cancelEdit').classList.add('hidden');
+      updateTypeFields();
+    }
+    document.getElementById('cancelEdit').onclick = resetForm;
+
+    document.getElementById('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const data = { type: typeSelect.value };
+      FIELDS.forEach((f) => { data[f] = document.getElementById(`f-${f}`).value; });
+      try {
+        if (editingId) {
+          await api('PUT', `/opportunities/${editingId}`, data);
+          showMessage(message, 'Listing updated.', 'success');
+        } else {
+          const created = await api('POST', '/opportunities', data);
+          showMessage(message, created.status === 'PENDING' ? 'Listing submitted for validation.' : 'Listing published.', 'success');
+        }
+        resetForm();
+        load();
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+
+    document.querySelector('main').addEventListener('click', async (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      try {
+        if (b.dataset.edit) {
+          const o = myListings.find((x) => x.id === Number(b.dataset.edit));
+          editingId = o.id;
+          typeSelect.value = o.type;
+          FIELDS.forEach((f) => {
+            let v = o[f] ?? '';
+            if (f === 'paid') v = o.paid ? 'true' : 'false';
+            if ((f === 'deadline' || f === 'event_date') && v) v = String(v).slice(0, 10);
+            document.getElementById(`f-${f}`).value = v;
+          });
+          updateTypeFields();
+          document.getElementById('formTitle').textContent = 'Edit listing';
+          document.getElementById('submitButton').textContent = 'Save changes';
+          document.getElementById('cancelEdit').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (b.dataset.delete) {
+          if (!confirm('Delete this listing?')) return;
+          await api('DELETE', `/opportunities/${b.dataset.delete}`);
+          load();
+        } else if (b.dataset.validate || b.dataset.reject) {
+          const id = b.dataset.validate || b.dataset.reject;
+          await api('PATCH', `/opportunities/${id}/status`, { status: b.dataset.validate ? 'VALIDATED' : 'REJECTED' });
+          showMessage(message, b.dataset.validate ? 'Listing validated: students can see it now.' : 'Listing rejected.', 'success');
+          load();
+        }
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    });
+
+    if (user) { updateTypeFields(); load(); }
+  </script>
+</body>
+</html>

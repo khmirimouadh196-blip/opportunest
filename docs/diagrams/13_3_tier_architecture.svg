@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="890" viewBox="0 0 1500 890" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1500" height="890" fill="#ffffff"/>
+<defs>
+<marker id="open" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333" stroke-width="1.5"/></marker>
+<marker id="fill" markerWidth="13" markerHeight="12" refX="12" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,1 L12,6 L0,11 z" fill="#222"/></marker>
+<marker id="fat" markerWidth="20" markerHeight="20" refX="16" refY="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,2 L18,10 L0,18 z" fill="#1f3a68"/></marker>
+<symbol id="cmp" viewBox="0 0 20 22"><rect x="5" y="1" width="14" height="20" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/><rect x="1" y="5" width="8" height="4" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/><rect x="1" y="13" width="8" height="4" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/></symbol>
+<symbol id="art" viewBox="0 0 18 22"><path d="M1,1 H11 L17,7 V21 H1 Z" fill="#fff" stroke="#7a6320" stroke-width="1.3"/><path d="M11,1 V7 H17" fill="none" stroke="#7a6320" stroke-width="1.3"/></symbol>
+</defs>
+<text x="750.0" y="44" font-size="26" font-weight="bold" text-anchor="middle" fill="#1f3a68">OpportuNest – 3-Tier Architecture</text>
+<text x="750.0" y="70" font-size="14" font-style="italic" text-anchor="middle" fill="#5a5a5a">client (presentation) · application server (business logic) · database server (data)</text>
+<rect x="40" y="100" width="400" height="470" rx="10" fill="#eef4fb" stroke="#1f3a68" stroke-width="1.6"/>
+<text x="240" y="130" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">TIER 1 · PRESENTATION</text>
+<rect x="178" y="148" width="124" height="82" rx="6" fill="#fff" stroke="#1f3a68" stroke-width="1.6"/>
+<rect x="188" y="158" width="104" height="60" rx="0" fill="#dfeaf7" stroke="#1f3a68" stroke-width="1"/>
+<text x="240" y="194" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">OpportuNest</text>
+<rect x="231" y="230" width="18" height="14" rx="0" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/>
+<rect x="204" y="244" width="72" height="7" rx="2" fill="#fff" stroke="#1f3a68" stroke-width="1.4"/>
+<text x="240" y="290" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Client — web browser</text>
+<text x="240" y="312" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">HTML · CSS · JavaScript (no framework)</text>
+<text x="70" y="352" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Shows the pages and captures input</text>
+<text x="70" y="376" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Light logic only: formats dates,</text>
+<text x="70" y="400" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   days left, shows errors (api.js)</text>
+<text x="70" y="424" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Keeps the JWT in localStorage</text>
+<text x="70" y="448" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Never talks to MySQL directly</text>
+<rect x="550" y="100" width="400" height="470" rx="10" fill="#f0f7ef" stroke="#1f3a68" stroke-width="1.6"/>
+<text x="750" y="130" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">TIER 2 · BUSINESS LOGIC</text>
+<rect x="695" y="150" width="110" height="27" rx="4" fill="#fff" stroke="#1f3a68" stroke-width="1.5"/>
+<circle cx="710" cy="163" r="4" fill="#4caf50"/>
+<path d="M730,163 L792,163" fill="none" stroke="#9aa" stroke-width="2"/>
+<rect x="695" y="183" width="110" height="27" rx="4" fill="#fff" stroke="#1f3a68" stroke-width="1.5"/>
+<circle cx="710" cy="196" r="4" fill="#4caf50"/>
+<path d="M730,196 L792,196" fill="none" stroke="#9aa" stroke-width="2"/>
+<rect x="695" y="216" width="110" height="27" rx="4" fill="#fff" stroke="#1f3a68" stroke-width="1.5"/>
+<circle cx="710" cy="229" r="4" fill="#4caf50"/>
+<path d="M730,229 L792,229" fill="none" stroke="#9aa" stroke-width="2"/>
+<text x="750" y="290" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Application server</text>
+<text x="750" y="312" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Node.js + Express · port 3000</text>
+<text x="580" y="352" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Business rules in services/</text>
+<text x="580" y="376" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Login + role check on every route</text>
+<text x="580" y="400" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Factory Method creates listings</text>
+<text x="580" y="424" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Observer sends notifications</text>
+<text x="580" y="448" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Also serves the frontend files</text>
+<rect x="1060" y="100" width="400" height="470" rx="10" fill="#f6eff9" stroke="#1f3a68" stroke-width="1.6"/>
+<text x="1260" y="130" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">TIER 3 · DATA</text>
+<path d="M1208,164 A52.0,16 0 0 1 1312,164 V237 A52.0,16 0 0 1 1208,237 Z" fill="#fff" stroke="#1f3a68" stroke-width="1.6"/>
+<ellipse cx="1260.0" cy="164" rx="52.0" ry="16" fill="#fff" stroke="#1f3a68" stroke-width="1.6"/>
+<text x="1260" y="212" font-size="15" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">SQL</text>
+<text x="1260" y="290" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Database server</text>
+<text x="1260" y="312" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">MySQL / MariaDB (XAMPP) · port 3306</text>
+<text x="1090" y="352" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• 5 tables: users, opportunities,</text>
+<text x="1090" y="376" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   bookmarks, applications, notifications</text>
+<text x="1090" y="400" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Foreign keys + UNIQUE keys keep</text>
+<text x="1090" y="424" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   the data consistent</text>
+<text x="1090" y="448" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Only the app server can query it</text>
+<path d="M444,335 L546,335" fill="none" stroke="#222" stroke-width="2" marker-end="url(#fill)"/>
+<path d="M546,375 L444,375" fill="none" stroke="#222" stroke-width="2" marker-end="url(#fill)"/>
+<text x="495.0" y="306" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">request</text>
+<text x="495.0" y="322" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">JSON + JWT</text>
+<text x="495.0" y="396" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">response</text>
+<text x="495.0" y="411" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">HTML / JSON</text>
+<path d="M954,335 L1056,335" fill="none" stroke="#222" stroke-width="2" marker-end="url(#fill)"/>
+<path d="M1056,375 L954,375" fill="none" stroke="#222" stroke-width="2" marker-end="url(#fill)"/>
+<text x="1005.0" y="306" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">SQL query</text>
+<text x="1005.0" y="322" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">? placeholders</text>
+<text x="1005.0" y="396" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">response</text>
+<text x="1005.0" y="411" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">rows</text>
+<rect x="40" y="600" width="700" height="230" rx="8" fill="#f3faf2" stroke="#8bb88a" stroke-width="1.3"/>
+<text x="60" y="630" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#2e6b2d">Advantages for OpportuNest</text>
+<text x="60" y="658" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Separation of concerns: pages, rules and data live in frontend/,</text>
+<text x="60" y="682" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   backend/ and database/</text>
+<text x="60" y="706" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Security: passwords hashed (scrypt), SQL only on the server,</text>
+<text x="60" y="730" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   every API route checks the JWT and the role</text>
+<text x="60" y="754" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Scalability: each tier can move to its own machine (config.js only)</text>
+<text x="60" y="778" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Easier updates: a rule change in services/ does not touch the UI</text>
+<rect x="760" y="600" width="700" height="230" rx="8" fill="#fbf3f2" stroke="#c99491" stroke-width="1.3"/>
+<text x="780" y="630" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#8a2b2b">Disadvantages / costs</text>
+<text x="780" y="658" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• More pieces to run: XAMPP (MySQL) + npm start</text>
+<text x="780" y="682" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Extra network hops (browser → API → database) add latency</text>
+<text x="780" y="706" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Needs a reliable network between the tiers</text>
+<text x="780" y="730" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• More code than a single monolith for a small app</text>
+<text x="750" y="866" font-size="12" font-weight="normal" font-style="italic" text-anchor="middle" fill="#5a5a5a">Compared with 2-tier: the browser never accesses the database. Towards N-tier later: add a separate web server / API gateway (e.g. Nginx) and a mail server for FR7.</text>
+</svg>

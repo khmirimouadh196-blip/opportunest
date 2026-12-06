@@ -1,0 +1,14 @@
+{
+  "name": "opportunest-backend",
+  "version": "1.0.0",
+  "description": "OpportuNest REST API (Node.js + Express + MySQL)",
+  "main": "server.js",
+  "scripts": {
+    "setup": "node setup.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

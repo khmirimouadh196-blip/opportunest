@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Log in</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-hero">
+      <h1>OpportuNest</h1>
+      <p>One place to find internships, hackathons and scholarships, never miss a deadline,
+         and keep track of every application.</p>
+    </section>
+
+    <section class="auth-box">
+      <div class="card">
+        <div class="tabs">
+          <button id="tabLogin" class="active">Log in</button>
+          <button id="tabRegister">Create account</button>
+        </div>
+        <div id="message"></div>
+
+        <form id="loginForm">
+          <div class="form-row"><label for="loginEmail">Email</label><input id="loginEmail" type="email" required></div>
+          <div class="form-row"><label for="loginPassword">Password</label><input id="loginPassword" type="password" required></div>
+          <button class="btn" type="submit" style="width:100%">Log in</button>
+          <div class="demo">
+            <b>Demo accounts</b><br>
+            Student: student@opportunest.tn / student123<br>
+            Club member: club@opportunest.tn / club123<br>
+            Admin: admin@opportunest.tn / admin123
+          </div>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <div class="form-row"><label for="regName">Full name</label><input id="regName" required></div>
+          <div class="form-row"><label for="regEmail">Email</label><input id="regEmail" type="email" required></div>
+          <div class="form-row"><label for="regPassword">Password (at least 6 characters)</label><input id="regPassword" type="password" minlength="6" required></div>
+          <div class="form-row"><label for="regRole">I am a</label>
+            <select id="regRole"><option value="STUDENT">Student</option><option value="CLUB_MEMBER">Club member</option></select>
+          </div>
+          <div class="two-cols">
+            <div class="form-row"><label for="regField">Field of study</label><input id="regField" placeholder="Computer Science"></div>
+            <div class="form-row"><label for="regLevel">Level</label><input id="regLevel" placeholder="2nd year"></div>
+          </div>
+          <div class="form-row"><label for="regInterests">Interests</label><input id="regInterests" placeholder="web, AI, robotics"></div>
+          <button class="btn" type="submit" style="width:100%">Create my account</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    // Already logged in? Go straight to the app.
+    if (Auth.user() && Auth.token()) window.location.href = Auth.homeFor(Auth.user());
+
+    const message = document.getElementById('message');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    function showTab(login) {
+      loginForm.classList.toggle('hidden', !login);
+      registerForm.classList.toggle('hidden', login);
+      document.getElementById('tabLogin').classList.toggle('active', login);
+      document.getElementById('tabRegister').classList.toggle('active', !login);
+      showMessage(message, '');
+    }
+    document.getElementById('tabLogin').onclick = () => showTab(true);
+    document.getElementById('tabRegister').onclick = () => showTab(false);
+
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const session = await api('POST', '/auth/login', {
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value,
+        });
+        Auth.save(session);
+        window.location.href = Auth.homeFor(session.user);
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+
+    registerForm.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const session = await api('POST', '/auth/register', {
+          fullName: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPassword').value,
+          role: document.getElementById('regRole').value,
+          field: document.getElementById('regField').value,
+          level: document.getElementById('regLevel').value,
+          interests: document.getElementById('regInterests').value,
+        });
+        Auth.save(session);
+        window.location.href = Auth.homeFor(session.user);
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+  </script>
+</body>
+</html>

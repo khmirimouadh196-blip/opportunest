@@ -1,27 +1,26 @@
-// Business layer: opportunities. Uses the Factory Method pattern to create them.
-const AppError = require('../utils/AppError');
-const { InternshipFactory, HackathonFactory, ScholarshipFactory } = require('../factories/OpportunityFactory');
+// OpportunityService.js – business layer: listings of club members. Uses the Factory Method pattern to create them.
+
+const AppError = require('../utils/AppError');     // errors with an HTTP status
+const { InternshipFactory, HackathonFactory, ScholarshipFactory } = require('../factories/OpportunityFactory'); // the 3 concrete factories
 
 class OpportunityService {
-  constructor(opportunityRepository) {
+  constructor(opportunityRepository) {             // receives the repository (dependency injection)
     this.repo = opportunityRepository;
-    // One concrete factory per type. To add a new type, add its factory here (no other change).
-    this.factories = {
+    this.factories = {                             // one concrete factory per type; to add a type, add one line here
       INTERNSHIP: new InternshipFactory(),
       HACKATHON: new HackathonFactory(),
       SCHOLARSHIP: new ScholarshipFactory(),
     };
   }
 
-  #factoryFor(type) {
+  #factoryFor(type) {                              // picks the factory that matches the type
     const factory = this.factories[String(type || '').toUpperCase()];
     if (!factory) throw new AppError(400, 'Type must be INTERNSHIP, HACKATHON or SCHOLARSHIP');
     return factory;
   }
 
-  // Students only see validated listings whose deadline has not passed.
-  async search(filters) {
-    return this.repo.findAll(filters, 'VALIDATED');
+  async search(filters) {                          // "Browse / Filter opportunities": only visible listings
+    return this.repo.findVisible(filters);
   }
 
   async getById(id) {
@@ -30,50 +29,52 @@ class OpportunityService {
     return opportunity;
   }
 
-  // Factory Method in action: the right factory builds and validates the right object.
-  async create(type, data, user) {
-    const opportunity = this.#factoryFor(type).publish(data);
-    // Listings from club members wait for admin validation; admin listings are published directly.
-    const status = user.role === 'ADMIN' ? 'VALIDATED' : 'PENDING';
-    const id = await this.repo.insert(opportunity.toRow(), status, user.id);
+  async getForViewer(id, user) {                   // "View opportunity details": a hidden listing is only shown to its owner and to admins
+    const opportunity = await this.getById(id);
+    const canSee = OpportunityService.isVisibleToStudents(opportunity) || opportunity.created_by === user.id || user.role === 'ADMIN';
+    if (!canSee) throw new AppError(404, 'Opportunity not found');
+    return opportunity;
+  }
+
+  static isVisibleToStudents(o) {                  // isVisibleToStudents(): validated and not expired
+    return o.status === 'VALIDATED' && String(o.deadline).slice(0, 10) >= new Date().toISOString().slice(0, 10);
+  }
+
+  async create(type, data, user) {                 // "Add listing" (Add internship / hackathon / scholarship)
+    const opportunity = this.#factoryFor(type).publish(data); // Factory Method: the right factory builds AND validates the right object
+    const id = await this.repo.insert(opportunity.toRow(), 'PENDING', user.id); // a new listing is PENDING and hidden until an admin validates it
     return this.getById(id);
   }
 
-  async update(id, type, data, user) {
-    const existing = await this.getById(id);
-    this.#checkOwner(existing, user);
+  async update(id, type, data, user) {             // "Edit listing" and "Resubmit rejected listing"
+    const existing = await this.#getOwn(id, user);
+    if (existing.status === 'CLOSED') throw new AppError(400, 'A closed listing cannot be edited');
     const opportunity = this.#factoryFor(type).publish(data);
-    await this.repo.update(id, opportunity.toRow());
+    await this.repo.update(id, opportunity.toRow(), 'PENDING'); // every change goes back to the admin for validation
     return this.getById(id);
   }
 
-  async delete(id, user) {
-    const existing = await this.getById(id);
-    this.#checkOwner(existing, user);
+  async close(id, user) {                          // "Close listing": stops new applications
+    const existing = await this.#getOwn(id, user);
+    if (existing.status !== 'VALIDATED') throw new AppError(400, 'Only a published (validated) listing can be closed');
+    await this.repo.updateStatus(id, 'CLOSED');
+    return this.getById(id);
+  }
+
+  async delete(id, user) {                         // "Delete listing"
+    await this.#getOwn(id, user);
     await this.repo.delete(id);
   }
 
-  async listMine(user) {
+  async listMine(user) {                           // "View my listings" (with applicant count and the admin's last comment)
     return this.repo.findByCreator(user.id);
   }
 
-  // Admin only
-  async listPending() {
-    return this.repo.findByStatus('PENDING');
-  }
-
-  async setStatus(id, status) {
-    if (!['VALIDATED', 'REJECTED'].includes(status)) throw new AppError(400, 'Status must be VALIDATED or REJECTED');
-    await this.getById(id);
-    await this.repo.updateStatus(id, status);
-    return this.getById(id);
-  }
-
-  #checkOwner(opportunity, user) {
-    if (user.role !== 'ADMIN' && opportunity.created_by !== user.id) {
-      throw new AppError(403, 'You can only change your own listings');
-    }
+  async #getOwn(id, user) {                        // a club member can only change his own listings
+    const opportunity = await this.getById(id);
+    if (opportunity.created_by !== user.id) throw new AppError(403, 'You can only change your own listings');
+    return opportunity;
   }
 }
 
-module.exports = OpportunityService;
+module.exports = OpportunityService;               // exports the class

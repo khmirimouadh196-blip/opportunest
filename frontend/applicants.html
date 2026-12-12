@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Applicants</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <a href="manage.html">← Back to my listings</a>
+    <h1 id="title">Applicants</h1>
+    <p class="muted">Change the status of an applicant: the student is notified automatically (Observer pattern).</p>
+    <div id="message"></div>                            <!-- messages -->
+    <div id="content"></div>                            <!-- the applicants table -->
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require('CLUB_MEMBER');           // club members only (use case "View applicants")
+    renderNavbar('manage.html');                        // highlights "My listings" in the top bar
+    const message = document.getElementById('message');
+    const opportunityId = Number(new URLSearchParams(window.location.search).get('id')); // applicants.html?id=5 → 5
+    const FINAL = ['ACCEPTED', 'REJECTED', 'WITHDRAWN']; // statuses that cannot change any more
+
+    function row(a) {                                   // one applicant
+      const done = FINAL.includes(a.status);
+      return `<tr>
+        <td><b>${escapeHtml(a.full_name)}</b><br><span class="muted">${escapeHtml(a.email)}</span></td>
+        <td>${escapeHtml(a.field || '—')}<br><span class="muted">${escapeHtml(a.level || '')}</span></td>
+        <td style="max-width:280px">${a.message ? escapeHtml(a.message) : '<span class="muted">—</span>'}</td>
+        <td>${a.has_cv ? `<button class="btn small secondary" data-cv="${a.id}" data-name="${escapeHtml(a.full_name)}">Open CV</button>` : '<span class="muted">No CV</span>'}</td>
+        <td><span class="status ${a.status}">${STATUS_LABEL[a.status]}</span></td>
+        <td style="white-space:nowrap">${done ? '<span class="muted">final</span>' : `
+          <select id="status-${a.id}">
+            <option value="INTERVIEW">Interview</option><option value="ACCEPTED">Accepted</option><option value="REJECTED">Rejected</option>
+          </select>
+          <button class="btn small" data-status="${a.id}">Save</button>`}</td>
+      </tr>`;                                           // use case "Update application status"
+    }
+
+    async function load() {
+      try {
+        const listing = await api('GET', `/opportunities/${opportunityId}`);
+        document.getElementById('title').textContent = `Applicants – ${listing.title}`;
+        const list = await api('GET', `/opportunities/${opportunityId}/applicants`);
+        document.getElementById('content').innerHTML = list.length ? `
+          <table>
+            <thead><tr><th>Student</th><th>Field / level</th><th>Message</th><th>CV</th><th>Status</th><th>Change status</th></tr></thead>
+            <tbody>${list.map(row).join('')}</tbody>
+          </table>` : '<div class="empty">Nobody has applied yet.</div>';
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    }
+
+    document.getElementById('content').onclick = async (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      try {
+        if (b.dataset.cv) {                             // opens (downloads) the applicant's CV
+          await apiDownload(`/applications/${b.dataset.cv}/cv`, `CV - ${b.dataset.name}.pdf`);
+        } else if (b.dataset.status) {                  // saves the new status → the student gets a notification
+          const status = document.getElementById(`status-${b.dataset.status}`).value;
+          await api('PATCH', `/applications/${b.dataset.status}/status`, { status });
+          showMessage(message, `Status changed to ${STATUS_LABEL[status]}. The student has been notified.`, 'success');
+          load();
+        }
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+
+    if (user) load();
+  </script>
+</body>
+</html>

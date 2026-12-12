@@ -155,3 +155,7 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Uploaded CVs (personal files: never commit them)
+backend/uploads/cv/*
+!backend/uploads/cv/.gitkeep

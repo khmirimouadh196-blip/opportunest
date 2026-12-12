@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Administration</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Administration</h1>
+    <div id="message"></div>                            <!-- messages -->
+
+    <section class="section">                           <!-- use case "Review listing" (Validate / Reject) -->
+      <h2>Listings to review</h2>
+      <div id="pending"></div>
+    </section>
+
+    <section class="section">                           <!-- use case "Handle reported listings" -->
+      <h2>Reported listings</h2>
+      <div id="reports"></div>
+    </section>
+
+    <section class="section">                           <!-- use case "Verify club account" -->
+      <h2>Club accounts to verify</h2>
+      <div id="clubs"></div>
+    </section>
+
+    <section class="section">                           <!-- use case "Manage users" -->
+      <h2>Users</h2>
+      <div id="users"></div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require('ADMIN');                 // admins only
+    renderNavbar('admin.html');
+    const message = document.getElementById('message');
+
+    function listingCard(o) {                           // one listing waiting for a decision
+      return `<div class="card" style="margin-bottom:10px">
+        <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span><span class="muted">${escapeHtml(o.club_name || o.owner_name || '')}</span></div>
+        <h3 style="margin:8px 0 2px">${escapeHtml(o.title)}</h3>
+        <div class="muted">${escapeHtml(o.organization)} · ${escapeHtml(o.location || '—')} · deadline ${formatDate(o.deadline)}</div>
+        <p style="font-size:.9rem">${escapeHtml(o.description || '')}</p>
+        ${o.link ? `<a href="${escapeHtml(o.link)}" target="_blank" rel="noopener">Official page ↗</a>` : '<span class="muted">No link</span>'}
+        <form class="inline-form" data-review="${o.id}">
+          <input name="comment" placeholder="Comment (required to reject)">
+          <div class="actions" style="margin-top:0">
+            <button class="btn small green" type="submit" value="VALIDATED">Validate</button>
+            <button class="btn small red" type="submit" value="REJECTED">Reject</button>
+          </div>
+        </form>
+      </div>`;
+    }
+
+    function reportRow(r) {                             // one open report
+      return `<tr>
+        <td><b>${escapeHtml(r.title)}</b><br><span class="status ${r.listing_status}">${r.listing_status}</span></td>
+        <td>${escapeHtml(r.reason)}</td>
+        <td>${escapeHtml(r.student_name || '—')}<br><span class="muted">${formatDate(r.created_at)}</span></td>
+        <td style="white-space:nowrap">
+          <button class="btn small red" data-report="${r.id}" data-close="1">Close listing</button>
+          <button class="btn small secondary" data-report="${r.id}" data-close="0">Dismiss</button></td>
+      </tr>`;
+    }
+
+    function clubRow(c) {                               // one club account waiting for verification
+      return `<tr>
+        <td><b>${escapeHtml(c.full_name)}</b><br><span class="muted">${escapeHtml(c.email)}</span></td>
+        <td>${escapeHtml(c.club_name || '')}</td>
+        <td>${c.proof_document ? `<a href="${escapeHtml(c.proof_document)}" target="_blank" rel="noopener">Proof ↗</a>` : '<span class="muted">none</span>'}</td>
+        <td><button class="btn small green" data-verify="${c.id}">Verify</button></td>
+      </tr>`;
+    }
+
+    function userRow(u) {                               // one user (admins cannot be blocked)
+      const action = u.role === 'ADMIN' ? '' : u.account_status === 'BLOCKED'
+        ? `<button class="btn small secondary" data-block="${u.id}" data-blocked="0">Unblock</button>`
+        : `<button class="btn small red" data-block="${u.id}" data-blocked="1">Block</button>`;
+      return `<tr><td>${escapeHtml(u.full_name)}<br><span class="muted">${escapeHtml(u.email)}</span></td>
+        <td>${u.role.replace('_', ' ')}</td><td><span class="status ${u.account_status}">${u.account_status.replace('_', ' ')}</span></td><td>${action}</td></tr>`;
+    }
+
+    const table = (head, rows) => `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+
+    async function load() {                             // loads the 4 sections at the same time
+      try {
+        const [pending, reports, clubs, users] = await Promise.all([
+          api('GET', '/admin/listings/pending'), api('GET', '/admin/reports'),
+          api('GET', '/admin/clubs/pending'), api('GET', '/admin/users'),
+        ]);
+        document.getElementById('pending').innerHTML = pending.length ? `<div class="grid">${pending.map(listingCard).join('')}</div>` : '<div class="empty">Nothing to review.</div>';
+        document.getElementById('reports').innerHTML = reports.length ? table(['Listing', 'Reason', 'Reported by', ''], reports.map(reportRow).join('')) : '<div class="empty">No open reports.</div>';
+        document.getElementById('clubs').innerHTML = clubs.length ? table(['Person', 'Club', 'Proof', ''], clubs.map(clubRow).join('')) : '<div class="empty">No club accounts waiting.</div>';
+        document.getElementById('users').innerHTML = table(['User', 'Role', 'Account', ''], users.map(userRow).join(''));
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    }
+
+    const main = document.querySelector('main');
+    main.addEventListener('submit', async (e) => {      // Validate / Reject forms
+      e.preventDefault();
+      const form = e.target;
+      const decision = e.submitter.value;               // which button was clicked: VALIDATED or REJECTED
+      try {
+        await api('PATCH', `/admin/listings/${form.dataset.review}/review`, { decision, comment: form.comment.value });
+        showMessage(message, decision === 'VALIDATED' ? 'Listing validated: students can see it now.' : 'Listing rejected: the club member has been notified.', 'success');
+        load();
+      } catch (err) {
+        showMessage(message, err.message);              // e.g. "Give a comment so the club member knows what to fix"
+      }
+    });
+
+    main.addEventListener('click', async (e) => {       // report, verify and block buttons
+      const b = e.target.closest('button[data-report], button[data-verify], button[data-block]');
+      if (!b) return;
+      try {
+        if (b.dataset.report) {                         // handle a report
+          await api('PATCH', `/admin/reports/${b.dataset.report}`, { closeListing: b.dataset.close === '1' });
+          showMessage(message, b.dataset.close === '1' ? 'Report handled and listing closed.' : 'Report dismissed.', 'success');
+        } else if (b.dataset.verify) {                  // verify a club account
+          await api('PATCH', `/admin/clubs/${b.dataset.verify}/verify`);
+          showMessage(message, 'Club account verified. The club member can now log in.', 'success');
+        } else {                                        // block / unblock a user
+          await api('PATCH', `/admin/users/${b.dataset.block}/block`, { blocked: b.dataset.blocked === '1' });
+          showMessage(message, b.dataset.blocked === '1' ? 'User blocked.' : 'User unblocked.', 'success');
+        }
+        load();
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    });
+
+    if (user) load();
+  </script>
+</body>
+</html>

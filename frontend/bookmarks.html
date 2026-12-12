@@ -9,24 +9,24 @@
 <body>
   <main class="container">
     <h1>My bookmarks</h1>
-    <p class="muted">Opportunities you saved, sorted by deadline.</p>
-    <div id="message"></div>
-    <div class="grid" id="list"></div>
+    <p class="muted">Opportunities you saved, sorted by deadline (use case "View saved opportunities"). To apply, open the opportunity on the Opportunities page.</p>
+    <div id="message"></div>                            <!-- messages -->
+    <div class="grid" id="list"></div>                  <!-- the bookmark cards -->
   </main>
 
   <script src="js/auth.js"></script>
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
   <script>
-    const user = Auth.require('STUDENT');
-    renderNavbar('bookmarks.html');
+    const user = Auth.require('STUDENT');               // students only
+    renderNavbar('bookmarks.html');                     // draws the top bar
     const message = document.getElementById('message');
 
-    async function load() {
+    async function load() {                             // loads and draws the bookmarks
       try {
-        const list = await api('GET', '/bookmarks');
-        document.getElementById('list').innerHTML = list.length ? list.map((o) => {
-          const left = daysLeft(o.deadline);
+        const list = await api('GET', '/bookmarks');    // GET /api/bookmarks
+        document.getElementById('list').innerHTML = list.length ? list.map((o) => { // one card per bookmark
+          const left = daysLeft(o.deadline);            // days before the deadline
           return `
           <article class="card opp">
             <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span>
@@ -37,33 +37,29 @@
             <div class="meta"><span>📍 ${escapeHtml(o.location || '—')}</span><span>⏰ ${formatDate(o.deadline)}</span></div>
             <div class="actions">
               ${o.link ? `<a class="btn small secondary" href="${escapeHtml(o.link)}" target="_blank" rel="noopener">Official page ↗</a>` : ''}
-              <button class="btn small" data-track="${o.id}">Track application</button>
               <button class="btn small red" data-remove="${o.id}">Remove</button>
             </div>
-          </article>`;
-        }).join('') : '<div class="empty" style="grid-column:1/-1">No bookmarks yet. Go to <a href="opportunities.html">Opportunities</a> and click ☆ Bookmark.</div>';
+          </article>`;                                  // type, days left (or "Closed"), title, organization, place, deadline, buttons
+        }).join('') : '<div class="empty" style="grid-column:1/-1">No bookmarks yet. Go to <a href="opportunities.html">Opportunities</a> and click ☆ Bookmark.</div>'; // empty message
       } catch (err) {
         showMessage(message, err.message);
       }
     }
 
-    document.getElementById('list').onclick = async (e) => {
-      const button = e.target.closest('button');
+    document.getElementById('list').onclick = async (e) => { // one click handler for all buttons
+      const button = e.target.closest('button');        // the clicked button
       if (!button) return;
       try {
-        if (button.dataset.remove) {
-          await api('DELETE', `/bookmarks/${button.dataset.remove}`);
-          load();
-        } else if (button.dataset.track) {
-          await api('POST', '/applications', { opportunityId: Number(button.dataset.track) });
-          showMessage(message, 'Added to "My applications".', 'success');
+        if (button.dataset.remove) {                    // use case "Remove bookmark"
+          await api('DELETE', `/bookmarks/${button.dataset.remove}`); // deletes the bookmark
+          load();                                       // redraws the list
         }
       } catch (err) {
         showMessage(message, err.message);
       }
     };
 
-    if (user) load();
+    if (user) load();                                   // start
   </script>
 </body>
 </html>

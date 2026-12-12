@@ -11,5 +11,7 @@ Layers (each one only calls the next one):
 
 Design patterns:
 - Factory Method: `factories/OpportunityFactory.js` + `models/Opportunity.js`, used in `services/OpportunityService.js`
-- Observer: `services/ApplicationService.js` (Subject) + `observers/` (Observer interface, InAppNotifier, EmailNotifier); observers are attached in `server.js`
+- Observer: `observers/Subject.js` (Subject base class), extended by `services/ApplicationService.js` and `services/AdminService.js`; `observers/NotificationObserver.js` (interface), `InAppNotifier`, `EmailNotifier`; observers are attached in `server.js`
 - Singleton: `db/Database.js`
+
+Uploaded CVs are saved in `uploads/cv/` (PDF only, 2 MB maximum). This folder is ignored by git.

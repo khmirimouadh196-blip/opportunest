@@ -1,2 +1,7 @@
-// Wraps an async route so any error is sent to the error handler in server.js.
-module.exports = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+// handle.js – wraps an async route so that any error is sent to the error handler in server.js.
+// Without it, an error inside an "async" route would not reach Express.
+
+module.exports = (fn) =>                           // receives a route function "fn"...
+  (req, res, next) =>                              // ...and returns a new route function that...
+    Promise.resolve(fn(req, res, next))            // ...runs fn and waits for it...
+      .catch(next);                                // ...and if it fails, gives the error to Express with next(error)

@@ -225,104 +225,106 @@ class Svg:
 # 7. Component diagram (development view)
 # =====================================================================================
 def component_diagram():
-    s = Svg(1800, 1030, 'OpportuNest – Component Diagram (development view)',
-            '3-tier, layered client–server · drawn from the code in frontend/, backend/ and database/')
-    s.frame(30, 80, 390, 870, 'Presentation tier', 'frontend/ — HTML, CSS, JavaScript', P_FILL, tabw=250)
-    s.frame(460, 80, 960, 870, 'Business logic tier', 'backend/ — Node.js + Express REST API', B_FILL, tabw=250)
-    s.frame(1490, 80, 280, 870, 'Data tier', 'MySQL / MariaDB (XAMPP)', D_FILL, tabw=150)
+    s = Svg(1800, 1250, 'OpportuNest – Component Diagram (development view)',
+            '3-tier, layered client–server · drawn from the code in frontend/, backend/ and database/ (use cases v3)')
+    s.frame(30, 80, 390, 1060, 'Presentation tier', 'frontend/ — HTML, CSS, JavaScript', P_FILL, tabw=250)
+    s.frame(460, 80, 960, 1060, 'Business logic tier', 'backend/ — Node.js + Express REST API', B_FILL, tabw=250)
+    s.frame(1490, 80, 280, 1060, 'Data tier', 'MySQL / MariaDB (XAMPP)', D_FILL, tabw=150)
 
     # ---- frontend ----
-    s.component(60, 140, 320, 320, 'UI Pages', ['+ css/style.css'], top=True)
-    pages = ['index.html – log in / register', 'opportunities.html – search + filters',
-             'bookmarks.html – saved listings', 'applications.html – tracker',
-             'manage.html – listings + validation', 'profile.html – field, level, interests']
+    s.component(60, 140, 320, 360, 'UI Pages', ['+ css/style.css'], top=True)
+    pages = ['index.html – log in / register / club request', 'opportunities.html – browse, filter, apply',
+             'bookmarks.html – saved opportunities', 'applications.html – track + notes',
+             'manage.html – my listings + applicants', 'admin.html – review, clubs, reports',
+             'profile.html – profile + CV upload']
     for i, n in enumerate(pages):
         s.rect(80, 205 + i * 40, 280, 32, fill=P_FILL, stroke='#8fb0d9', rx=4, sw=1)
-        s.text(220, 226 + i * 40, n, 12)
-    s.component(60, 500, 320, 80, 'layout.js', ['navbar + notification bell'])
-    s.component(60, 610, 320, 80, 'auth.js  (Auth)', ['JWT + user kept in localStorage'])
-    s.component(60, 720, 320, 100, 'api.js  (ApiClient)', ['fetch() + "Authorization: Bearer <JWT>"',
-                                                          'turns HTTP errors into messages'])
-    s.dep([(220, 460), (220, 500)], '«use»', 228, 485, 'start')
-    s.dep([(220, 580), (220, 610)], '«use»', 228, 599, 'start')
-    s.dep([(220, 720), (220, 690)], '«use» Auth.token()', 228, 709, 'start')
-    s.dep([(60, 420), (45, 420), (45, 790), (60, 790)])
-    s.text(40, 610, '«use» api()', 11, fill=RED, style='italic', rotate=-90)
-
-    # ---- interfaces between tiers ----
+        s.text(220, 226 + i * 40, n, 11.5)
+    s.component(60, 540, 320, 80, 'layout.js', ['navbar + notification bell'])
+    s.component(60, 650, 320, 80, 'auth.js  (Auth)', ['JWT + user kept in localStorage'])
+    s.component(60, 760, 320, 100, 'api.js  (ApiClient)', ['fetch() + "Authorization: Bearer <JWT>"',
+                                                          'file upload (base64) / download'])
+    s.dep([(220, 500), (220, 540)], '«use»', 228, 525, 'start')
+    s.dep([(220, 620), (220, 650)], '«use»', 228, 639, 'start')
+    s.dep([(220, 760), (220, 730)], '«use» Auth.token()', 228, 749, 'start')
+    s.dep([(60, 460), (45, 460), (45, 830), (60, 830)])
+    s.text(40, 650, '«use» api()', 11, fill=RED, style='italic', rotate=-90)
 
     # ---- backend ----
     for x, t in [(770, 'Controllers'), (995, 'Services'), (1225, 'Repositories')]:
         s.text(x, 152, t, 13.5, 'bold', fill=NAVY)
-    s.component(490, 165, 150, 625, 'server.js', ['(Express app)'], top=True)
+    s.component(490, 165, 150, 720, 'server.js', ['(Express app)'], top=True)
     s.lines(500, 240, ['• creates repositories,', '  services, controllers', '  (dependency injection)', '',
-                       '• attaches observers', '  to ApplicationService', '', '• mounts /api routers', '',
-                       '• serves frontend/', '', '• JSON error handler'], 11.5, lh=17, anchor='start')
-    rows = [  # y, h, controller, ctrl sub, service, service sub, repository
-        (165, 86, 'AuthController', '/api/auth · /api/users/me', 'AuthService', 'register · login · profile', 'UserRepository'),
-        (270, 150, 'OpportunityController', '/api/opportunities', 'OpportunityService', None, 'OpportunityRepository'),
-        (440, 86, 'BookmarkController', '/api/bookmarks', 'BookmarkService', 'checks opportunity exists', 'BookmarkRepository'),
-        (546, 86, 'NotificationController', '/api/notifications', 'NotificationService', 'list · mark all read', 'NotificationRepository'),
-        (652, 86, 'ApplicationController', '/api/applications', 'ApplicationService', 'Subject (Observer pattern)', 'ApplicationRepository'),
+                       '• attaches the observers', '  to the 2 Subjects:', '  OpportunityService,', '  ApplicationService', '',
+                       '• mounts /api routers', '', '• serves frontend/', '', '• JSON error handler'], 11.5, lh=17, anchor='start')
+    rows = [  # y, h, controller, ctrl sub, service, service sub, repository, repo sub
+        (165, 80, 'AuthController', '/api/auth · /api/users/me', 'AuthService', 'register · club request · login', 'UserRepository', []),
+        (258, 80, 'CvController', '/api/users/me/cv', 'CvService', 'upload CV · view applicant CV', 'CvRepository', ['files: uploads/cvs/']),
+        (351, 160, 'OpportunityController', '/api/opportunities', 'OpportunityService', None, 'OpportunityRepository', ['+ ReviewDecisionRepository']),
+        (524, 80, 'BookmarkController', '/api/bookmarks', 'BookmarkService', 'visible listings only', 'BookmarkRepository', []),
+        (617, 80, 'ApplicationController', '/api/applications', 'ApplicationService', 'Subject · apply · status', 'ApplicationRepository', ['+ notes']),
+        (710, 80, 'AdminController', '/api/admin/...', 'AdminService', 'verify clubs · reports', 'ListingReportRepository', []),
+        (803, 80, 'NotificationController', '/api/notifications', 'NotificationService', 'list · mark all read', 'NotificationRepository', []),
     ]
-    for y, h, c, cs, sv, ss, r in rows:
+    for y, h, c, cs, sv, ss, r, rs in rows:
         mid = y + h // 2
         s.component(680, y, 180, h, c, [cs], name_size=13)
         if ss is None:
-            s.component(900, y, 190, h, sv, [], top=True, name_size=13)
-            s.component(915, y + 52, 160, 88, 'OpportunityFactory',
+            s.component(900, y, 190, h, sv, ['Subject (Observer)'], top=True, name_size=13)
+            s.component(915, y + 64, 160, 86, 'OpportunityFactory',
                         ['Factory Method →', 'Internship · Hackathon ·', 'Scholarship (models/)'],
                         fill=A_FILL, icon=False, name_size=12)
         else:
             s.component(900, y, 190, h, sv, [ss], name_size=13)
-        s.component(1130, y, 190, h, r, [], name_size=12.5)
+        s.component(1130, y, 190, h, r, rs, name_size=12 if len(r) > 21 else 12.5)
         s.dep([(640, mid), (680, mid)])
         s.dep([(860, mid), (900, mid)])
         s.dep([(1090, mid), (1130, mid)])
         s.path([(1320, mid), (1350, mid)], dashed=True, arrow=None)
-    s.path([(1350, 208), (1350, 850)], dashed=True, arrow=None)
-    s.dep([(1350, 850), (1320, 850)])
-    s.text(1364, 520, '«use» Database.getInstance()', 11, fill=RED, style='italic', rotate=90)
+    s.path([(1350, 205), (1350, 965)], dashed=True, arrow=None)
+    s.dep([(1350, 965), (1320, 965)])
+    s.text(1364, 560, '«use» Database.getInstance()', 11, fill=RED, style='italic', rotate=90)
 
     # bottom row
-    s.component(490, 822, 150, 90, 'utils/', ['jwt.js · password.js', '(scrypt) · AppError'], name_size=13)
-    s.component(680, 822, 180, 90, 'middleware/auth.js', ['requireAuth', 'requireRole(...roles)'], name_size=13)
-    s.component(900, 822, 190, 90, 'Observers', ['InAppNotifier → bell', 'EmailNotifier (simulated)'], name_size=13)
-    s.component(1130, 822, 190, 90, 'db/Database.js', ['Singleton', 'one mysql2 pool'], name_size=13)
-    s.dep([(770, 738), (770, 822)], '«use» (every route)', 778, 786, 'start')
-    s.dep([(680, 867), (640, 867)])
-    # ApplicationService requires ApplicationObserver, Observers provide it (assembly)
-    s.path([(995, 738), (995, 784)], arrow=None, color=NAVY, sw=1.5)
-    s.socket(995, 800, 'up')
-    s.lollipop(995, 800)
-    s.path([(995, 810), (995, 822)], arrow=None, color=NAVY, sw=1.5)
-    s.text(1013, 792, 'ApplicationObserver', 11, 'bold', 'start', NAVY)
-    s.text(1013, 806, '.update()', 11, 'bold', 'start', NAVY)
-    # InAppNotifier -> NotificationRepository (hop over the Application row arrow)
-    s.pathd('M1090,845 L1110,845 L1110,703 A8,8 0 0 0 1110,687 L1110,612 L1130,612', dashed=True)
+    s.component(490, 920, 150, 90, 'utils/', ['jwt.js · password.js', '(scrypt) · AppError'], name_size=13)
+    s.component(680, 920, 180, 90, 'middleware/auth.js', ['requireAuth', 'requireRole(...roles)'], name_size=13)
+    s.component(900, 920, 190, 90, 'Observers', ['InAppNotifier → bell', 'EmailNotifier → Email Service'], name_size=13)
+    s.component(1130, 920, 190, 90, 'db/Database.js', ['Singleton', 'one mysql2 pool'], name_size=13)
+    s.dep([(770, 883), (770, 920)], '«use»', 778, 905, 'start')
+    s.dep([(680, 965), (640, 965)])
+    # the Subjects require NotificationObserver, the Observers component provides it (assembly)
+    s.path([(995, 883), (995, 890)], arrow=None, color=NAVY, sw=1.5)
+    s.socket(995, 902, 'up')
+    s.lollipop(995, 902)
+    s.path([(995, 912), (995, 920)], arrow=None, color=NAVY, sw=1.5)
+    s.text(1013, 899, 'NotificationObserver.update()', 10.5, 'bold', 'start', NAVY)
+    # InAppNotifier -> NotificationRepository
+    s.pathd('M1090,945 L1110,945 L1110,843 L1130,843', dashed=True)
     # SQL connection
-    s.port(1320, 880)
-    s.assembly_h(1320, 1520, 880, 1455, 'SQL', ly=915)
-    s.text(1455, 930, 'TCP 3306', 11, fill=NAVY, bg=True)
+    s.port(1320, 990)
+    s.assembly_h(1320, 1520, 990, 1455, 'SQL', ly=1025)
+    s.text(1455, 1040, 'TCP 3306', 11, fill=NAVY, bg=True)
 
     # ---- data tier ----
-    s.cylinder(1520, 630, 220, 270, fill='#fff')
-    s.text(1630, 700, '«database»', 11, fill=GREY)
-    s.text(1630, 722, 'MySQL / MariaDB', 15, 'bold')
-    s.text(1630, 742, 'database: opportunest', 12.5)
-    s.lines(1630, 770, ['users', 'opportunities', 'bookmarks', 'applications', 'notifications'], 11.5, fill=RED)
-    s.note(1510, 140, 240, 92, ['EmailNotifier only prints the', 'email in the server console', '(simulated). A real SMTP', 'server is future work (FR7).'])
-    s.note(1510, 255, 240, 75, ['schema.sql + seed.sql are', 'loaded once by setup.js', '(npm run setup).'])
+    s.cylinder(1520, 700, 220, 380, fill='#fff')
+    s.text(1630, 770, '«database»', 11, fill=GREY)
+    s.text(1630, 792, 'MySQL / MariaDB', 15, 'bold')
+    s.text(1630, 812, 'database: opportunest', 12.5)
+    s.lines(1630, 842, ['users', 'cvs', 'opportunities', 'review_decisions', 'listing_reports', 'bookmarks',
+                        'applications', 'notes', 'notifications'], 11.5, fill=RED)
+    s.note(1510, 140, 240, 110, ['EmailNotifier stands for the', 'external actor "Email Service":', 'it only prints the email in', 'the server console (simulated).'])
+    s.note(1510, 270, 240, 75, ['schema.sql + seed.sql are', 'loaded once by setup.js', '(npm run setup).'])
+    s.note(1510, 365, 240, 92, ['CV files are stored in', 'backend/uploads/cvs/;', 'the cvs table keeps the', 'file name and path.'])
 
     s.port(380, 300); s.port(490, 300)
     s.assembly_h(380, 490, 300, 440, 'HTTP GET pages', ly=336)
-    s.port(380, 770); s.port(490, 770)
-    s.assembly_h(380, 490, 770, 440, 'REST /api/* JSON', ly=806)
-    s.text(490, 940, 'Also: BookmarkService and ApplicationService read OpportunityRepository (to check the opportunity exists); '
-           'AuthService uses utils/ (scrypt, JWT).', 11, anchor='start', fill=GREY, style='italic')
+    s.port(380, 810); s.port(490, 810)
+    s.assembly_h(380, 490, 810, 440, 'REST /api/* JSON', ly=846)
+    s.text(490, 1100, 'Also: Bookmark-, Application- and AdminService read OpportunityRepository / OpportunityService; '
+           'AuthService uses utils/ (scrypt, JWT) and CvRepository.', 11, anchor='start', fill=GREY, style='italic')
 
     # ---- legend ----
-    y = 990
+    y = 1200
     s.lollipop(50, y - 4); s.text(66, y, 'provided interface', 12, anchor='start')
     s.socket(220, y - 4, 'left'); s.text(214 + 22, y, 'required interface', 12, anchor='start')
     s.port(400, y - 4); s.text(414, y, 'port', 12, anchor='start')
@@ -338,26 +340,27 @@ def component_diagram():
 # 8. Deployment diagram (physical view)
 # =====================================================================================
 def deployment_diagram():
-    s = Svg(1690, 900, 'OpportuNest – Deployment Diagram (physical view)',
+    s = Svg(1690, 990, 'OpportuNest – Deployment Diagram (physical view)',
             'nodes, execution environments, artifacts and communication paths')
     # client
     s.node(30, 230, 390, 470, '«device»', 'User PC / phone', 'student, club member or admin')
     s.env(55, 310, 340, 370, 'Web browser (Chrome / Edge / Firefox)')
-    s.artifact(75, 370, 300, 80, 'frontend pages (*.html)', ['index, opportunities, bookmarks,', 'applications, manage, profile'])
+    s.artifact(75, 370, 300, 80, 'frontend pages (*.html)', ['index, opportunities, bookmarks, applications,', 'manage, admin, profile'])
     s.artifact(75, 480, 300, 70, 'js/api.js · auth.js · layout.js', ['+ css/style.css'])
     s.artifact(75, 580, 300, 70, 'localStorage', ['opportunest_token (JWT), opportunest_user'], stereo='«storage»')
     s.dep([(225, 450), (225, 480)], '«use»', 233, 469, 'start')
     s.dep([(225, 550), (225, 580)], '«use»', 233, 569, 'start')
 
     # application server
-    s.node(600, 170, 460, 600, '«device»', 'Application server', 'demo: the team laptop (localhost)')
-    s.env(625, 250, 410, 500, 'Node.js runtime')
+    s.node(600, 170, 460, 690, '«device»', 'Application server', 'demo: the team laptop (localhost)')
+    s.env(625, 250, 410, 590, 'Node.js runtime')
     s.artifact(645, 295, 370, 65, 'server.js', ['Express app · listens on port 3000'])
     s.artifact(645, 385, 370, 85, 'backend/ modules', ['controllers/ services/ repositories/ models/',
                                                        'factories/ observers/ db/ middleware/ utils/'])
     s.artifact(645, 495, 370, 65, 'node_modules/', ['express 4 · mysql2 3 (npm install)'])
     s.artifact(645, 585, 370, 65, 'config.js', ['port, database login, JWT secret'])
     s.artifact(645, 675, 370, 62, 'frontend/ (static files)', ['sent to the browser by express.static'])
+    s.artifact(645, 760, 370, 62, 'uploads/cvs/', ['CV files uploaded by students'], stereo='«storage»')
     s.dep([(830, 360), (830, 385)])
     s.dep([(830, 470), (830, 495)])
     s.dep([(645, 430), (633, 430), (633, 617), (645, 617)])
@@ -367,8 +370,8 @@ def deployment_diagram():
     # database server
     s.node(1200, 240, 440, 430, '«device»', 'Database server', 'demo: the same laptop (XAMPP)')
     s.env(1225, 320, 390, 320, 'MySQL / MariaDB — port 3306')
-    s.artifact(1245, 380, 350, 115, 'opportunest', ['users · opportunities · bookmarks', 'applications · notifications',
-                                                     '(foreign keys, UNIQUE pairs)'], stereo='«schema»')
+    s.artifact(1245, 380, 350, 115, 'opportunest', ['users · cvs · opportunities · review_decisions', 'listing_reports · bookmarks · applications',
+                                                     'notes · notifications (9 tables, foreign keys)'], stereo='«schema»')
     s.artifact(1245, 530, 350, 80, 'database/schema.sql + seed.sql', ['run by setup.js (npm run setup)'])
     s.dep([(1420, 530), (1420, 495)], '«create»', 1428, 518, 'start')
 
@@ -382,11 +385,11 @@ def deployment_diagram():
     s.text(1139, 472, 'SQL via mysql2', 11.5, fill=GREY, bg=True)
     s.text(1086, 490, '1', 11, anchor='start'); s.text(1192, 490, '1', 11, anchor='end')
 
-    s.rect(30, 800, 1630, 70, fill='#f5f5f5', stroke='#bbb', sw=1, rx=4)
-    s.lines(46, 828, ['Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with "npm start", '
+    s.rect(30, 890, 1630, 70, fill='#f5f5f5', stroke='#bbb', sw=1, rx=4)
+    s.lines(46, 918, ['Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with "npm start", '
                       'and the app is opened at http://localhost:3000.',
                       'The tiers only talk over the network (HTTP, TCP 3306), so each node can be moved to its own machine by '
-                      'changing config.js. No mail server is used yet: emails are simulated in the console.'],
+                      'changing config.js. The external Email Service is simulated: emails are printed in the console.'],
             12.5, lh=22, anchor='start')
     s.save('8_deployment_diagram.svg')
 
@@ -397,8 +400,8 @@ def deployment_diagram():
 def package_diagram():
     s = Svg(1520, 950, 'OpportuNest – Package Diagram (logical view)',
             'how the code is split into packages (folders) and which package depends on which')
-    s.package(30, 150, 240, 360, 'frontend', ['pages/', '  index.html · opportunities.html',
-                                               '  bookmarks.html · applications.html', '  manage.html · profile.html', '',
+    s.package(30, 150, 240, 380, 'frontend', ['pages/', '  index.html · opportunities.html',
+                                               '  bookmarks.html · applications.html', '  manage.html · admin.html', '  profile.html', '',
                                                'js/', '  api.js  (ApiClient)', '  auth.js  (Auth)',
                                                '  layout.js  (navbar, bell)', '', 'css/', '  style.css'], fill=P_FILL)
     s.package(300, 140, 970, 770, 'backend', [], fill=B_FILL)
@@ -408,22 +411,26 @@ def package_diagram():
 
     c = [315, 565, 805, 1035]
     W = 215
-    s.package(c[1], 280, W, 105, 'controllers', ['authController · opportunityController',
-                                                 'bookmarkController · applicationController',
+    s.package(c[1], 280, W, 105, 'controllers', ['authController · cvController',
+                                                 'opportunityController',
+                                                 'bookmarkController · adminController',
+                                                 'applicationController',
                                                  'notificationController · handle'], size=10.5)
     s.package(c[2], 280, W, 105, 'middleware', ['auth.js: requireAuth,', '            requireRole'])
-    s.package(c[0], 450, 200, 105, 'observers', ['ApplicationObserver «interface»', 'InAppNotifier', 'EmailNotifier'])
-    s.package(c[1], 450, W, 105, 'services', ['AuthService · OpportunityService', 'BookmarkService',
-                                              'ApplicationService «subject»', 'NotificationService'])
+    s.package(c[0], 450, 200, 105, 'observers', ['Subject', 'NotificationObserver «interface»', 'InAppNotifier', 'EmailNotifier'])
+    s.package(c[1], 450, W, 105, 'services', ['AuthService · CvService', 'OpportunityService «subject»',
+                                              'ApplicationService «subject»', 'BookmarkService · AdminService',
+                                              'NotificationService'], size=10.5)
     s.package(c[2], 450, W, 105, 'factories', ['OpportunityFactory «abstract»', 'InternshipFactory',
                                                'HackathonFactory', 'ScholarshipFactory'])
     s.package(c[3], 450, W, 105, 'utils', ['AppError', 'jwt  (sign, verify)', 'password  (scrypt)'])
-    s.package(c[1], 620, W, 105, 'repositories', ['UserRepository', 'OpportunityRepository', 'BookmarkRepository',
-                                                  'ApplicationRepository', 'NotificationRepository'])
-    s.package(c[2], 620, W, 105, 'models', ['Opportunity «abstract»', 'Internship', 'Hackathon', 'Scholarship'])
+    s.package(c[1], 620, W, 105, 'repositories', ['User · Cv · Opportunity', 'ReviewDecision · ListingReport',
+                                                  'Bookmark · Application', 'Notification', '(each one: …Repository)'], size=10.5)
+    s.package(c[2], 620, W, 105, 'models', ['Opportunity «abstract»', 'Internship · Hackathon · Scholarship',
+                                            'User (profile rules)', 'Application (status rules)'], size=10.5)
     s.package(c[1], 790, W, 80, 'db', ['Database «singleton»', 'mysql2 connection pool'])
-    s.package(1300, 730, 195, 170, 'database', ['schema.sql', 'seed.sql', '', 'tables: users,', 'opportunities, bookmarks,',
-                                               'applications, notifications'], fill=D_FILL)
+    s.package(1300, 700, 195, 200, 'database', ['schema.sql', 'seed.sql', '', '9 tables: users, cvs,', 'opportunities,',
+                                               'review_decisions,', 'listing_reports, bookmarks,', 'applications, notes,', 'notifications'], fill=D_FILL, size=10.5)
 
     s.dep([(740, 225), (740, 280)], '«use»', 748, 257, 'start')
     s.dep([(565, 197), (270, 197)], '«serve» static files', 418, 188)
@@ -451,12 +458,12 @@ def package_diagram():
 # 10. Activity diagram (process view): publish + validate a listing
 # =====================================================================================
 def activity_diagram():
-    s = Svg(1400, 1680, 'OpportuNest – Activity Diagram: publish and validate a listing',
-            'process view · FR5 (add listing) and FR6 (admin validates) · follows OpportunityService.create() and setStatus()')
+    s = Svg(1400, 1560, 'OpportuNest – Activity Diagram: publish, review and resubmit a listing',
+            'process view · use cases Add listing, Review listing (Validate / Reject), Resubmit rejected listing, Receive listing decision')
     lanes = [(40, 400, 'Club member (browser)', P_FILL), (440, 520, 'OpportuNest server (Express API)', B_FILL),
              (960, 400, 'Admin (browser)', D_FILL)]
     for x, w, t, f in lanes:
-        s.rect(x, 88, w, 1572, fill=f, stroke=NAVY, sw=1.4)
+        s.rect(x, 88, w, 1440, fill=f, stroke=NAVY, sw=1.4)
         s.rect(x, 88, w, 40, fill='#fff', stroke=NAVY, sw=1.4)
         s.text(x + w / 2, 114, t, 15, 'bold', fill=NAVY)
 
@@ -464,7 +471,7 @@ def activity_diagram():
     s.flow([(240, 169), (240, 202)])
     s.action(240, 235, 300, 64, 'Fill in the listing form', ['manage.html: type, title, organization,', 'deadline + type-specific fields'])
     s.flow([(240, 267), (240, 302)])
-    s.action(240, 330, 300, 56, 'Submit the form', ['api("POST", "/opportunities", data)'])
+    s.action(240, 330, 300, 56, 'Submit the form', ['POST /opportunities  or  PUT /opportunities/:id'])
     s.flow([(390, 330), (540, 330)])
 
     s.action(700, 330, 320, 56, 'Check login and role', ['requireAuth · requireRole(CLUB_MEMBER, ADMIN)'])
@@ -482,61 +489,56 @@ def activity_diagram():
     s.diamond(700, 750)
     s.text(728, 746, 'valid? (required fields,', 11, anchor='start', style='italic', fill=GREY)
     s.text(728, 760, 'deadline, type rules)', 11, anchor='start', style='italic', fill=GREY)
-    s.flow([(700, 770), (700, 815)], '[yes]', 708, 797, 'start', bg=False)
-    s.diamond(700, 835)
-    s.text(728, 862, 'who creates it?', 11, anchor='start', style='italic', fill=GREY)
+    s.flow([(700, 770), (700, 807)], '[yes]', 708, 792, 'start', bg=False)
+    s.action(700, 835, 340, 56, 'Save with status = PENDING', ['new listing or resubmitted REJECTED listing', '→ hidden from students'])
 
     # error branches -> merge -> show error -> back to the form
-    s.path([(680, 415), (480, 415), (480, 838)], arrow='fill', color='#222', sw=1.5)
+    s.path([(680, 415), (480, 415), (480, 918)], arrow='fill', color='#222', sw=1.5)
     s.path([(680, 580), (480, 580)], arrow=None, color='#222', sw=1.5)
     s.path([(680, 750), (480, 750)], arrow=None, color='#222', sw=1.5)
     s.text(590, 408, '[no] 401 / 403', 11.5, fill=RED, bg=True)
     s.text(590, 573, '[no] 400', 11.5, fill=RED, bg=True)
     s.text(590, 743, '[no] 400', 11.5, fill=RED, bg=True)
-    s.diamond(480, 860)
-    s.flow([(460, 860), (390, 860)])
-    s.action(240, 860, 300, 56, 'Show the error message', ['api.js throws · the page displays it'])
-    s.flow([(90, 860), (62, 860), (62, 235), (90, 235)])
-    s.text(55, 560, '[fix and resubmit]', 11.5, fill=RED, rotate=-90)
-
-    # status by role
-    s.flow([(680, 835), (590, 835), (590, 887)], '[club member]', 606, 826, bg=True)
-    s.flow([(720, 835), (810, 835), (810, 887)], '[admin]', 790, 826, bg=True)
-    s.action(590, 915, 170, 56, 'status = PENDING')
-    s.action(810, 915, 170, 56, 'status = VALIDATED')
-    s.path([(590, 943), (590, 985), (680, 985)], arrow='fill', color='#222', sw=1.5)
-    s.path([(810, 943), (810, 985), (720, 985)], arrow='fill', color='#222', sw=1.5)
-    s.diamond(700, 985)
-    s.flow([(700, 1005), (700, 1037)])
-    s.action(700, 1065, 340, 56, 'Save the listing', ['OpportunityRepository.insert() → INSERT INTO opportunities'])
-    s.flow([(700, 1093), (700, 1130)])
-    s.diamond(700, 1150)
-    s.text(672, 1140, 'status?', 11, anchor='end', style='italic', fill=GREY)
-    s.flow([(720, 1150), (1030, 1150)], '[PENDING] waits for an admin', 870, 1141)
-    s.flow([(700, 1170), (700, 1450)], '[VALIDATED]', 692, 1300, 'end', bg=False)
+    s.diamond(480, 940)
+    s.flow([(460, 940), (390, 940)])
+    s.action(240, 940, 300, 56, 'Show the error message', ['api.js throws · the page displays it'])
+    s.flow([(90, 940), (62, 940), (62, 235), (90, 235)])
+    s.text(55, 600, '[fix and submit again]', 11.5, fill=RED, rotate=-90)
 
     # admin lane
-    s.action(1160, 1150, 260, 56, 'Open "Manage & validate"', ['GET /api/opportunities/pending'])
-    s.flow([(1160, 1178), (1160, 1207)])
-    s.action(1160, 1235, 260, 56, 'Review the listing', ['title, organization, deadline, link'])
-    s.flow([(1160, 1263), (1160, 1292)])
-    s.action(1160, 1320, 260, 56, 'Validate or reject it', ['PATCH /api/opportunities/:id/status'])
-    s.flow([(1030, 1320), (950, 1320)])
-    s.action(840, 1320, 220, 56, 'setStatus()', ['UPDATE opportunities SET status'])
-    s.flow([(840, 1348), (840, 1385)])
-    s.diamond(840, 1405)
-    s.path([(840, 1425), (840, 1470), (720, 1470)], arrow='fill', color='#222', sw=1.5)
-    s.text(848, 1450, '[VALIDATED]', 11.5, anchor='start', fill=RED)
-    s.flow([(860, 1405), (1160, 1405), (1160, 1452)], '[REJECTED]', 1010, 1397)
-    s.action(1160, 1480, 280, 56, 'Listing stays hidden', ['club member sees REJECTED in "My listings"'])
-    s.flow([(1160, 1508), (1160, 1549)])
-    s.final(1160, 1560)
+    s.flow([(870, 835), (1030, 835)], '[waits for an admin]', 950, 826)
+    s.action(1160, 835, 260, 56, 'Open "Administration"', ['GET /api/opportunities/pending'])
+    s.flow([(1160, 863), (1160, 892)])
+    s.action(1160, 920, 260, 56, 'Review the listing', ['description, deadline, link, owner'])
+    s.flow([(1160, 948), (1160, 980)])
+    s.diamond(1160, 1000)
+    s.text(1188, 990, 'listing OK?', 11, anchor='start', style='italic', fill=GREY)
+    s.flow([(1160, 1020), (1160, 1052)], '[yes]', 1168, 1040, 'start', bg=False)
+    s.action(1160, 1080, 260, 56, 'Click "Validate"', ['POST /opportunities/:id/validate'])
+    s.path([(1180, 1000), (1330, 1000), (1330, 1165), (1290, 1165)], arrow='fill', color='#222', sw=1.5)
+    s.text(1300, 992, '[no]', 11.5, fill=RED, bg=True)
+    s.action(1160, 1165, 260, 64, 'Write a comment, click "Reject"', ['POST /opportunities/:id/reject', '{comment} (required)'])
 
-    s.diamond(700, 1470)
-    s.flow([(700, 1490), (700, 1522)])
-    s.action(700, 1550, 360, 56, 'Listing is visible to students', ['search returns VALIDATED listings with deadline ≥ today'])
-    s.flow([(700, 1578), (700, 1619)])
-    s.final(700, 1630)
+    # server: save the decision and notify the owner (Observer)
+    s.path([(1030, 1080), (900, 1080), (900, 1110), (870, 1110)], arrow='fill', color='#222', sw=1.5)
+    s.path([(1030, 1165), (900, 1165), (900, 1135), (870, 1135)], arrow='fill', color='#222', sw=1.5)
+    s.action(700, 1122, 340, 72, 'Save the decision', ['UPDATE opportunities SET status', 'INSERT INTO review_decisions',
+                                                       'notifyObservers() → bell + email'])
+    s.flow([(700, 1158), (700, 1200)])
+    s.diamond(700, 1220)
+    s.text(728, 1214, 'decision?', 11, anchor='start', style='italic', fill=GREY)
+    s.flow([(700, 1240), (700, 1392)], '[VALIDATED]', 708, 1300, 'start', bg=False)
+    s.action(700, 1420, 360, 56, 'Listing is visible to students', ['VALIDATED and deadline ≥ today (isVisibleToStudents)'])
+    s.flow([(700, 1448), (700, 1479)])
+    s.final(700, 1490)
+
+    # club member lane: rejected → resubmit
+    s.flow([(680, 1220), (390, 1220)], '[REJECTED]', 535, 1212)
+    s.action(240, 1220, 300, 64, 'Receive listing decision', ['bell + email; the comment is shown', 'in "My listings"'])
+    s.flow([(240, 1252), (240, 1287)])
+    s.action(240, 1315, 300, 56, 'Edit & resubmit', ['Resubmit rejected listing (extends Edit)'])
+    s.flow([(90, 1315), (50, 1315), (50, 330), (90, 330)])
+    s.text(44, 1000, '[resubmit: back to PENDING]', 11.5, fill=RED, rotate=-90)
     s.save('10_activity_diagram_publish_listing.svg')
 
 
@@ -544,70 +546,87 @@ def activity_diagram():
 # 11. State machine diagrams (process view)
 # =====================================================================================
 def state_diagrams():
-    s = Svg(1500, 1020, 'OpportuNest – State Machine Diagrams (process view)',
-            'the two status columns of the database and what changes them in the code')
-    # ---- 1) opportunity ----
-    s.text(40, 100, '1) Opportunity listing — opportunities.status (FR5, FR6)', 16, 'bold', 'start', NAVY)
-    s.rect(180, 112, 1150, 378, fill='#fafcff', stroke='#8fa6c8', sw=1.4, rx=22)
+    s = Svg(1500, 1430, 'OpportuNest – State Machine Diagrams (process view)',
+            'the status columns of the database (enumerations ListingStatus, ApplicationStatus, AccountStatus) and what changes them')
+    # ---- 1) listing ----
+    s.text(40, 100, '1) Listing — opportunities.status (enumeration ListingStatus)', 16, 'bold', 'start', NAVY)
+    s.rect(180, 112, 1150, 410, fill='#fafcff', stroke='#8fa6c8', sw=1.4, rx=22)
     s.text(196, 136, 'Listing exists', 13, 'bold', 'start', GREY)
     s.initial(110, 300)
     s.flow([(119, 300), (230, 300)])
-    s.text(150, 290, 'create', 11, fill=RED, bg=True)
-    s.text(150, 318, '[club member]', 10.5, fill=RED, bg=True)
-    s.state(230, 255, 180, 90, 'PENDING', ['hidden from students', 'edit [owner] / re-validate'])
+    s.text(160, 282, 'add listing', 11, fill=RED, bg=True)
+    s.text(160, 322, '[owner]', 10.5, fill=RED, bg=True)
+    s.state(230, 255, 180, 90, 'PENDING', ['hidden from students', 'edit [owner]'])
     # composite VALIDATED
     s.rect(560, 170, 450, 250, fill='#fff', stroke=BLUE, sw=1.6, rx=18)
     s.text(785, 194, 'VALIDATED', 14, 'bold')
     s.path([(560, 204), (1010, 204)], arrow=None, color=BLUE, sw=1)
     s.initial(598, 315)
     s.flow([(607, 315), (630, 315)])
-    s.state(630, 275, 140, 80, 'Open', ['shown in search'])
-    s.state(850, 275, 140, 80, 'Deadline passed', ['hidden from search'])
+    s.state(630, 275, 140, 80, 'Open', ['students can apply'])
+    s.state(850, 275, 140, 80, 'Expired', ['/isExpired = true'])
     s.flow([(770, 315), (850, 315)])
     s.text(810, 287, 'when deadline', 10.5, fill=RED)
     s.text(810, 300, '< today', 10.5, fill=RED)
-    s.text(785, 395, 'edit [owner] / re-validate (status kept)', 11, fill=GREY, style='italic')
-    s.state(1120, 255, 190, 90, 'REJECTED', ['hidden from students', 'owner sees it in My listings'])
+    s.text(785, 395, 'edit [owner] (status kept)', 11, fill=GREY, style='italic')
+    s.state(1120, 160, 190, 80, 'CLOSED', ['no more applications'])
+    s.state(1120, 320, 190, 90, 'REJECTED', ['hidden · comment shown', 'to the owner'])
 
-    s.path([(110, 291), (110, 152), (785, 152), (785, 170)], arrow='fill', color='#222', sw=1.5)
-    s.text(450, 146, 'create [admin] / published directly', 11.5, fill=RED, bg=True)
     s.flow([(410, 290), (560, 290)], 'validate [admin]', 485, 281)
-    s.flow([(1010, 280), (1120, 280)], 'reject [admin]', 1065, 271)
-    s.flow([(1120, 322), (1010, 322)], 'validate [admin]', 1065, 340)
-    s.flow([(320, 345), (320, 455), (1215, 455), (1215, 345)], 'reject [admin] / PATCH /api/opportunities/:id/status', 770, 449)
+    s.flow([(1010, 200), (1120, 200)], 'close [owner]', 1065, 191)
+    s.flow([(1010, 365), (1120, 365)], 'reject [admin]', 1065, 356)
+    s.text(1065, 384, '(handle report)', 10.5, fill=RED)
+    s.flow([(320, 345), (320, 460), (1180, 460), (1180, 410)], 'reject [admin] / comment + notify owner', 760, 452)
+    s.flow([(1260, 410), (1260, 500), (270, 500), (270, 345)], 'edit & resubmit [owner] (Resubmit rejected listing)', 760, 492)
     s.flow([(1330, 300), (1429, 300)])
     s.final(1440, 300)
     s.text(1385, 278, 'delete', 11, fill=RED, bg=True)
-    s.text(1385, 292, '[owner / admin]', 10.5, fill=RED, bg=True)
-    s.text(180, 515, 'Note: schema.sql also lists ARCHIVED, but no code sets it yet. Editing a listing (PUT) runs factory.publish() '
-           'again and keeps the status.', 11.5, anchor='start', fill=GREY, style='italic')
+    s.text(1385, 292, '[owner]', 10.5, fill=RED, bg=True)
+    s.text(180, 545, 'Every admin decision is saved as a ReviewDecision (history) and sent to the owner by the Observer '
+           '(Receive listing decision: bell + email).', 11.5, anchor='start', fill=GREY, style='italic')
 
     # ---- 2) application ----
-    s.text(40, 590, '2) Student application — applications.status (FR4)', 16, 'bold', 'start', NAVY)
-    s.rect(180, 610, 1150, 340, fill='#fafcff', stroke='#8fa6c8', sw=1.4, rx=22)
-    s.text(196, 634, 'Tracked application', 13, 'bold', 'start', GREY)
-    s.note(380, 648, 560, 54, ['Each arrow = the student changes the status (PATCH /api/applications/:id).',
-                               'On every change: / notifyObservers() → InAppNotifier (bell) + EmailNotifier.'])
-    s.initial(110, 800)
-    s.flow([(119, 800), (230, 800)])
-    s.text(150, 822, 'track', 10.5, fill=RED, bg=True)
-    s.text(150, 838, 'POST /applications', 10, fill=RED, bg=True)
-    s.state(230, 765, 170, 70, 'TO_APPLY', ['saved, not sent yet'])
-    s.state(490, 765, 160, 70, 'APPLIED')
-    s.state(760, 765, 170, 70, 'INTERVIEW')
-    s.state(1080, 712, 170, 62, 'ACCEPTED')
-    s.state(1080, 852, 170, 62, 'REJECTED')
-    s.flow([(400, 800), (490, 800)], 'applied', 445, 791)
-    s.flow([(650, 800), (760, 800)], 'invited', 705, 791)
-    s.flow([(930, 785), (1080, 745)], 'accepted', 1000, 752)
-    s.flow([(930, 815), (1080, 870)], 'rejected', 1000, 864)
-    s.flow([(570, 835), (570, 900), (1080, 900)], 'rejected', 820, 893)
-    s.flow([(1330, 800), (1429, 800)])
-    s.final(1440, 800)
-    s.text(1385, 778, 'remove', 11, fill=RED, bg=True)
-    s.text(1385, 792, 'DELETE …/:id', 10.5, fill=RED, bg=True)
-    s.text(180, 980, 'The API accepts any of the 5 statuses, so the student can also correct a status (for example INTERVIEW → APPLIED). '
-           'The arrows show the normal path.', 11.5, anchor='start', fill=GREY, style='italic')
+    s.text(40, 610, '2) Application — applications.status (enumeration ApplicationStatus)', 16, 'bold', 'start', NAVY)
+    s.rect(180, 630, 1150, 330, fill='#fafcff', stroke='#8fa6c8', sw=1.4, rx=22)
+    s.text(196, 654, 'Application exists', 13, 'bold', 'start', GREY)
+    s.initial(110, 820)
+    s.flow([(119, 820), (250, 820)])
+    s.text(160, 800, 'apply', 11, fill=RED, bg=True)
+    s.text(160, 842, '[profile complete,', 10, fill=RED, bg=True)
+    s.text(160, 856, ' listing open]', 10, fill=RED, bg=True)
+    s.state(250, 785, 160, 70, 'APPLIED', ['owner gets an alert'])
+    s.state(520, 785, 170, 70, 'INTERVIEW')
+    s.state(820, 728, 170, 62, 'ACCEPTED')
+    s.state(820, 872, 170, 62, 'REJECTED')
+    s.rect(1110, 785, 180, 70, fill='#fff', stroke=BLUE, sw=1.6, rx=14, dash='6 4')
+    s.text(1200, 815, 'WITHDRAWN', 14, 'bold')
+    s.text(1200, 834, '(planned)', 11, fill=GREY)
+    s.flow([(410, 820), (520, 820)], 'interview', 465, 811)
+    s.flow([(690, 805), (820, 762)], 'accept', 760, 770)
+    s.flow([(690, 835), (820, 890)], 'reject', 760, 882)
+    s.flow([(330, 855), (330, 920), (820, 920)], 'reject', 580, 913)
+    s.path([(330, 785), (330, 700), (1200, 700), (1200, 785)], dashed=True, arrow='open')
+    s.path([(605, 785), (605, 700)], dashed=True, arrow=None)
+    s.text(760, 692, 'withdraw [student] (planned: Withdraw application)', 11.5, fill=RED, bg=True)
+    s.note(1010, 880, 300, 66, ['Each solid arrow: the club member who', 'owns the listing changes the status →', 'notifyObservers() → bell + email to the student.'], size=10.5)
+
+    # ---- 3) account ----
+    s.text(40, 1030, '3) Account — users.account_status (enumeration AccountStatus)', 16, 'bold', 'start', NAVY)
+    s.rect(180, 1050, 1150, 300, fill='#fafcff', stroke='#8fa6c8', sw=1.4, rx=22)
+    s.initial(110, 1130)
+    s.flow([(119, 1130), (300, 1130)], 'request club account', 205, 1121)
+    s.initial(110, 1270)
+    s.flow([(119, 1270), (640, 1270), (640, 1230)], 'register [student] · setup script [admin]', 380, 1262)
+    s.state(300, 1095, 230, 70, 'PENDING_VERIFICATION', ['cannot log in'])
+    s.state(560, 1160, 170, 70, 'ACTIVE', ['/isActive = true'])
+    s.state(950, 1160, 170, 70, 'BLOCKED', ['cannot log in'])
+    s.flow([(530, 1130), (645, 1130), (645, 1160)], 'verify club account [admin]', 655, 1112, 'start')
+    s.path([(730, 1185), (950, 1185)], dashed=True, arrow='open')
+    s.text(840, 1176, 'block [admin] (planned)', 11, fill=RED, bg=True)
+    s.path([(950, 1210), (730, 1210)], dashed=True, arrow='open')
+    s.text(840, 1229, 'unblock [admin] (planned)', 11, fill=RED, bg=True)
+    s.text(180, 1380, 'Dashed = planned in the use case diagram (Manage users, Withdraw application): the status value exists, '
+           'the use case is not built yet.', 11.5, anchor='start', fill=GREY, style='italic')
     s.save('11_state_machine_diagrams.svg')
 
 
@@ -619,19 +638,19 @@ def n_layer():
             'Richards (2015) layered style applied to the code · separation of concerns, closed layers')
     layers = [
         (110, 'Layer 1', 'Presentation', ['shows data, collects input,', 'receives HTTP requests'], P_FILL, [
-            (300, 300, 'Browser — frontend/', ['6 HTML pages + css/style.css', 'js/api.js · auth.js · layout.js']),
-            (620, 315, 'API entry — controllers/ + middleware/', ['5 Express routers (/api/...)', 'requireAuth · requireRole'])]),
+            (300, 300, 'Browser — frontend/', ['7 HTML pages + css/style.css', 'js/api.js · auth.js · layout.js']),
+            (620, 315, 'API entry — controllers/ + middleware/', ['7 Express routers (/api/...)', 'requireAuth · requireRole'])]),
         (300, 'Layer 2', 'Business', ['functional rules: validation,', 'permissions, statuses'], B_FILL, [
-            (300, 200, 'services/', ['Auth · Opportunity', 'Bookmark · Application', 'Notification']),
-            (515, 205, 'factories/ + models/', ['Factory Method', 'Internship · Hackathon', 'Scholarship']),
-            (735, 200, 'observers/', ['Observer pattern', 'InAppNotifier', 'EmailNotifier'])]),
+            (300, 200, 'services/', ['Auth · Cv · Opportunity', 'Bookmark · Application', 'Admin · Notification']),
+            (515, 205, 'factories/ + models/', ['Factory Method', 'Opportunity hierarchy', 'User · Application rules']),
+            (735, 200, 'observers/', ['Observer pattern: Subject', 'InAppNotifier', 'EmailNotifier'])]),
         (490, 'Layer 3', 'Persistence', ['CRUD with SQL; hides the', 'database from upper layers'], S_FILL, [
-            (300, 380, 'repositories/', ['User · Opportunity · Bookmark', 'Application · Notification', 'SQL with ? placeholders']),
+            (300, 380, 'repositories/', ['User · Cv · Opportunity · ReviewDecision', 'ListingReport · Bookmark · Application', 'Notification · SQL with ? placeholders']),
             (695, 240, 'db/Database.js', ['Singleton', 'one mysql2 pool (10 connections)'])]),
         (680, 'Layer 4', 'Database', ['stores and returns', 'the data'], D_FILL, [
             (300, 635, 'MySQL / MariaDB — database "opportunest"',
-             ['tables: users · opportunities · bookmarks · applications · notifications',
-              'foreign keys (ON DELETE CASCADE) · UNIQUE (student_id, opportunity_id)'])]),
+             ['users · cvs · opportunities · review_decisions · listing_reports',
+              'bookmarks · applications · notes · notifications · foreign keys · UNIQUE pairs'])]),
     ]
     for y, num, name, desc, fill, boxes in layers:
         s.rect(50, y, 900, 150, fill=fill, stroke=NAVY, sw=1.6, rx=6)
@@ -653,7 +672,7 @@ def n_layer():
     steps = [
         ['Student clicks "Save" on opportunities.html', '→ api("POST", "/bookmarks", {opportunityId})',
          '→ bookmarkController: requireAuth +', '   requireRole("STUDENT")'],
-        ['BookmarkService.add():', 'checks that the opportunity exists,', 'otherwise AppError 404'],
+        ['BookmarkService.add():', 'checks that the opportunity is visible', '(VALIDATED, not expired), else AppError 404'],
         ['BookmarkRepository.insert():', 'INSERT IGNORE INTO bookmarks', '(student_id, opportunity_id) VALUES (?, ?)'],
         ['row saved in the bookmarks table;', 'the UNIQUE pair prevents duplicates'],
     ]
@@ -668,7 +687,7 @@ def n_layer():
     s.rect(50, 860, 1330, 72, fill='#f5f5f5', stroke='#bbb', sw=1, rx=4)
     s.lines(66, 888, ['Closed layers: a request goes down one layer at a time (page → controller → service → repository → MySQL) '
                       'and the result comes back up.',
-                      'Separation of concerns: if a rule changes (e.g. who may validate a listing), only services/ changes — '
+                      'Separation of concerns: if a rule changes (e.g. who may update an application status), only services/ changes — '
                       'the pages and the SQL stay untouched.'], 12.5, lh=22, anchor='start')
     s.save('12_n_layer_architecture.svg')
 
@@ -685,9 +704,9 @@ def three_tier():
           '• Keeps the JWT in localStorage', '• Never talks to MySQL directly']),
         (550, 'TIER 2 · BUSINESS LOGIC', 'Application server', 'Node.js + Express · port 3000', B_FILL,
          ['• Business rules in services/', '• Login + role check on every route', '• Factory Method creates listings',
-          '• Observer sends notifications', '• Also serves the frontend files']),
+          '• Observer: bell + email notifications', '• Stores CVs, serves the frontend files']),
         (1060, 'TIER 3 · DATA', 'Database server', 'MySQL / MariaDB (XAMPP) · port 3306', D_FILL,
-         ['• 5 tables: users, opportunities,', '   bookmarks, applications, notifications',
+         ['• 9 tables: users, cvs, opportunities,', '   applications, notes, reports, ...',
           '• Foreign keys + UNIQUE keys keep', '   the data consistent', '• Only the app server can query it']),
     ]
     for x, tier, name, tech, fill, bullets in panels:
@@ -736,7 +755,7 @@ def three_tier():
                        '• Needs a reliable network between the tiers',
                        '• More code than a single monolith for a small app'], 12.5, lh=24, anchor='start')
     s.text(750, 866, 'Compared with 2-tier: the browser never accesses the database. Towards N-tier later: add a separate web '
-           'server / API gateway (e.g. Nginx) and a mail server for FR7.', 12, fill=GREY, style='italic')
+           'server / API gateway (e.g. Nginx) and a real mail server for the Email Service.', 12, fill=GREY, style='italic')
     s.save('13_3_tier_architecture.svg')
 
 
@@ -748,7 +767,8 @@ def four_plus_one():
             'each view answers one question for one group of stakeholders; the scenarios tie them together')
     boxes = [
         (40, 110, 'Logical view', P_FILL, '#d3e3f6', 'What does the system do? (classes, objects, packages)',
-         ['2_class_diagram — Opportunity hierarchy, services, observers', '9_package_diagram — backend packages and dependencies'],
+         ['2_class_diagram (v3) — User and Opportunity hierarchies,', '      Application / Bookmark association classes, CV, Note',
+          '9_package_diagram — backend packages and dependencies'],
          'End users: students, club members, admins'),
         (900, 110, 'Development view', B_FILL, '#d4ead2', 'How is the code organised? (components, layers)',
          ['7_component_diagram — components, interfaces, ports',
@@ -757,8 +777,8 @@ def four_plus_one():
          'Developers, Scrum Master, Product Owner'),
         (40, 580, 'Process view', S_FILL, '#f3e2c0', 'How does it behave at run time? (interactions, states)',
          ['3–6 sequence diagrams — login, search + bookmark,', '      status update (Observer), add listing (Factory)',
-          '10_activity_diagram — publish + validate a listing',
-          '11_state_machine_diagrams — listing and application status'],
+          '10_activity_diagram — publish, review, resubmit a listing',
+          '11_state_machine_diagrams — listing, application, account'],
          'System designer, integrators, testers'),
         (900, 580, 'Physical view', D_FILL, '#e6d6ef', 'Where does it run? (nodes, deployment, network)',
          ['8_deployment_diagram — browser PC, Node.js server, MySQL',
@@ -778,7 +798,7 @@ def four_plus_one():
     s.rect(610, 385, 280, 180, fill='#fff6da', stroke='#b8901f', sw=2, rx=12)
     s.text(750, 418, 'Scenarios', 20, 'bold', fill=NAVY)
     s.text(750, 438, '(use case view, the "+1")', 12, fill=GREY, style='italic')
-    s.lines(750, 468, ['1_use_case_diagram', 'Student · Club member · Admin', 'FR1 – FR7 check the 4 views'], 12.5, lh=21)
+    s.lines(750, 468, ['1_use_case_diagram (v3)', 'Student · Club Member · Admin', '+ Email Service (external)'], 12.5, lh=21)
     s.text(750, 548, 'Stakeholders: all', 12.5, 'bold', fill=RED)
     s.save('14_4plus1_view_model.svg')
 

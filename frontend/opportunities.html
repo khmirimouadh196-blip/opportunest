@@ -7,11 +7,11 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="container">
+  <main class="container">                              <!-- centred page content (the navbar is added above by layout.js) -->
     <h1>Opportunities</h1>
     <p class="muted">Internships, hackathons and scholarships that are still open.</p>
 
-    <form class="filters card" id="filters">
+    <form class="filters card" id="filters">            <!-- the search filters -->
       <div><label for="q">Search</label><input id="q" placeholder="Title, organization..."></div>
       <div><label for="type">Type</label>
         <select id="type"><option value="">All types</option><option value="INTERNSHIP">Internship</option>
@@ -23,35 +23,42 @@
       <div><button class="btn" type="submit">Search</button></div>
     </form>
 
-    <div id="message"></div>
-    <p class="muted" id="count"></p>
-    <div class="grid" id="list"></div>
+    <div id="message"></div>                            <!-- messages -->
+    <p class="muted" id="count"></p>                    <!-- "12 opportunities found" -->
+    <div class="grid" id="list"></div>                  <!-- the cards are drawn here -->
   </main>
 
   <script src="js/auth.js"></script>
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
   <script>
-    const user = Auth.require();
-    renderNavbar('opportunities.html');
-    const isStudent = user && user.role === 'STUDENT';
+    const user = Auth.require();                        // any logged-in user can see this page
+    renderNavbar('opportunities.html');                 // draws the top bar
+    const isStudent = user && user.role === 'STUDENT';  // only students get Bookmark / Apply buttons
     const message = document.getElementById('message');
-    let bookmarked = new Set();
-    let tracked = new Set();
+    let bookmarked = new Set();                         // ids of the opportunities this student bookmarked
+    let applied = new Map();                            // opportunity id → status of this student's application
 
-    function extraInfo(o) {
-      if (o.type === 'INTERNSHIP') return `${o.duration_months ? o.duration_months + ' months · ' : ''}${o.paid ? 'Paid' : 'Unpaid'}`;
-      if (o.type === 'HACKATHON') return `${o.event_date ? 'Event on ' + formatDate(o.event_date) : ''}${o.max_team_size ? ' · teams of ' + o.max_team_size : ''}`;
-      return `${o.country || ''}${o.amount ? ' · ' + Number(o.amount).toLocaleString() + ' TND' : ''}`;
+    function extraInfo(o) {                             // the type-specific line shown in the details
+      if (o.type === 'INTERNSHIP') return `${o.duration_months ? o.duration_months + ' months · ' : ''}${o.paid ? 'Paid' : 'Unpaid'}`; // e.g. "3 months · Paid"
+      if (o.type === 'HACKATHON') return `${o.event_date ? 'Event on ' + formatDate(o.event_date) : ''}${o.max_team_size ? ' · teams of ' + o.max_team_size : ''}`; // e.g. "Event on 5 Jan 2027 · teams of 4"
+      return `${o.country || ''}${o.amount ? ' · ' + Number(o.amount).toLocaleString() + ' TND' : ''}`; // scholarship: "France · 12,000 TND"
     }
 
-    function card(o) {
-      const left = daysLeft(o.deadline);
+    function card(o) {                                  // builds the HTML of one opportunity card
+      const left = daysLeft(o.deadline);                // days before the deadline
+      const status = applied.get(o.id);                 // the student's application status, if he applied
       const studentButtons = isStudent ? `
         <button class="btn small ${bookmarked.has(o.id) ? 'green' : 'secondary'}" data-bookmark="${o.id}">
           ${bookmarked.has(o.id) ? '★ Saved' : '☆ Bookmark'}</button>
-        <button class="btn small ${tracked.has(o.id) ? 'green' : ''}" data-track="${o.id}" ${tracked.has(o.id) ? 'disabled' : ''}>
-          ${tracked.has(o.id) ? '✔ Tracked' : 'Track application'}</button>` : '';
+        ${status ? `<span class="status ${status}">${STATUS_LABEL[status]}</span>`
+                 : `<button class="btn small" data-apply="${o.id}">Apply</button>`}` : ''; // Bookmark + Apply (or the status once applied)
+      const applyPanel = isStudent && !status ? `
+          <div class="panel hidden" id="apply-${o.id}">
+            <label for="msg-${o.id}">Message to the organizer (optional)</label>
+            <textarea id="msg-${o.id}" maxlength="1000" placeholder="Why are you interested?"></textarea>
+            <div class="actions"><button class="btn small green" data-send="${o.id}">Send application</button></div>
+          </div>` : '';                                 // the apply form, hidden until "Apply" is clicked
       return `
         <article class="card opp">
           <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span>
@@ -69,61 +76,64 @@
             <button class="btn small secondary" data-details="${o.id}">Details</button>
             ${studentButtons}
           </div>
-        </article>`;
+          ${applyPanel}
+        </article>`;                                    // type badge, days left (red if ≤ 7), title, organization, place, field, deadline, hidden details, buttons
     }
 
-    async function load() {
-      const params = new URLSearchParams();
-      for (const id of ['q', 'type', 'field', 'location', 'deadline']) {
-        const value = document.getElementById(id).value.trim();
-        if (value) params.set(id, value);
+    async function load() {                             // asks the server for the list with the current filters
+      const params = new URLSearchParams();             // builds "?type=...&field=..."
+      for (const id of ['q', 'type', 'field', 'location', 'deadline']) { // for each filter field...
+        const value = document.getElementById(id).value.trim();          // ...read its value
+        if (value) params.set(id, value);                                // ...and add it only if it is not empty
       }
       try {
-        const list = await api('GET', `/opportunities?${params}`);
-        document.getElementById('count').textContent = `${list.length} opportunit${list.length === 1 ? 'y' : 'ies'} found`;
-        document.getElementById('list').innerHTML = list.length
+        const list = await api('GET', `/opportunities?${params}`);       // GET /api/opportunities?...
+        document.getElementById('count').textContent = `${list.length} opportunit${list.length === 1 ? 'y' : 'ies'} found`; // "1 opportunity" / "5 opportunities"
+        document.getElementById('list').innerHTML = list.length          // draws the cards...
           ? list.map(card).join('')
-          : '<div class="empty" style="grid-column:1/-1">No opportunities match your filters.</div>';
+          : '<div class="empty" style="grid-column:1/-1">No opportunities match your filters.</div>'; // ...or the empty message
       } catch (err) {
         showMessage(message, err.message);
       }
     }
 
-    async function init() {
-      if (isStudent) {
-        const [bookmarks, applications] = await Promise.all([api('GET', '/bookmarks'), api('GET', '/applications')]);
-        bookmarked = new Set(bookmarks.map((b) => b.id));
-        tracked = new Set(applications.map((a) => a.opportunity_id));
+    async function init() {                             // runs once when the page opens
+      if (isStudent) {                                  // a student: first learn what he already saved and applied to
+        const [bookmarks, applications] = await Promise.all([api('GET', '/bookmarks'), api('GET', '/applications')]); // both requests at the same time
+        bookmarked = new Set(bookmarks.map((b) => b.id));              // the bookmarked opportunity ids
+        applied = new Map(applications.map((a) => [a.opportunity_id, a.status])); // the opportunities he applied to
       }
-      load();
+      load();                                           // then load the list
     }
 
-    document.getElementById('filters').onsubmit = (e) => { e.preventDefault(); load(); };
+    document.getElementById('filters').onsubmit = (e) => { e.preventDefault(); load(); }; // "Search" → reload the list without reloading the page
 
-    document.getElementById('list').onclick = async (e) => {
-      const button = e.target.closest('button');
-      if (!button) return;
+    document.getElementById('list').onclick = async (e) => { // ONE click handler for all buttons of all cards
+      const button = e.target.closest('button');        // the button that was clicked (or null)
+      if (!button) return;                              // the click was not on a button
       try {
-        if (button.dataset.details) {
-          document.getElementById(`details-${button.dataset.details}`).classList.toggle('hidden');
-        } else if (button.dataset.bookmark) {
+        if (button.dataset.details) {                   // "Details" button
+          document.getElementById(`details-${button.dataset.details}`).classList.toggle('hidden'); // show/hide the details
+        } else if (button.dataset.bookmark) {           // "Bookmark" / "Saved" button
           const id = Number(button.dataset.bookmark);
-          if (bookmarked.has(id)) { await api('DELETE', `/bookmarks/${id}`); bookmarked.delete(id); }
-          else { await api('POST', '/bookmarks', { opportunityId: id }); bookmarked.add(id); }
-          load();
-        } else if (button.dataset.track) {
-          const id = Number(button.dataset.track);
-          await api('POST', '/applications', { opportunityId: id });
-          tracked.add(id);
-          showMessage(message, 'Added to "My applications".', 'success');
-          load();
+          if (bookmarked.has(id)) { await api('DELETE', `/bookmarks/${id}`); bookmarked.delete(id); } // already saved → remove
+          else { await api('POST', '/bookmarks', { opportunityId: id }); bookmarked.add(id); }        // not saved → save
+          load();                                       // redraw the cards
+        } else if (button.dataset.apply) {              // "Apply": show the apply form
+          document.getElementById(`apply-${button.dataset.apply}`).classList.toggle('hidden');
+        } else if (button.dataset.send) {               // "Send application" (Apply to opportunity)
+          const id = Number(button.dataset.send);
+          const created = await api('POST', '/applications', { opportunityId: id, message: document.getElementById(`msg-${id}`).value });
+          applied.set(id, created.status);
+          showMessage(message, 'Application sent. Follow it in "My applications".', 'success'); // green message
+          load();                                       // redraw the cards
         }
       } catch (err) {
         showMessage(message, err.message);
       }
     };
 
-    if (user) init().catch((err) => showMessage(message, err.message));
+    if (user) init().catch((err) => showMessage(message, err.message)); // start, and show any error
   </script>
 </body>
 </html>

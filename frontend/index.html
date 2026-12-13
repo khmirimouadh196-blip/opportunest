@@ -1,107 +1,130 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>                                         <!-- tells the browser this is an HTML5 page -->
+<html lang="en">                                        <!-- the page is in English -->
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpportuNest – Log in</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">                                <!-- supports all characters (accents, symbols) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- correct size on phones -->
+  <title>OpportuNest – Log in</title>                   <!-- the text in the browser tab -->
+  <link rel="stylesheet" href="css/style.css">          <!-- loads our styles -->
 </head>
 <body>
-  <div class="auth-page">
-    <section class="auth-hero">
+  <div class="auth-page">                               <!-- two columns: blue presentation on the left, form on the right -->
+    <section class="auth-hero">                         <!-- left column -->
       <h1>OpportuNest</h1>
       <p>One place to find internships, hackathons and scholarships, never miss a deadline,
          and keep track of every application.</p>
     </section>
 
-    <section class="auth-box">
+    <section class="auth-box">                          <!-- right column -->
       <div class="card">
-        <div class="tabs">
+        <div class="tabs">                              <!-- the two tab buttons -->
           <button id="tabLogin" class="active">Log in</button>
           <button id="tabRegister">Create account</button>
         </div>
-        <div id="message"></div>
+        <div id="message"></div>                        <!-- error messages appear here -->
 
-        <form id="loginForm">
+        <form id="loginForm">                           <!-- LOGIN form -->
           <div class="form-row"><label for="loginEmail">Email</label><input id="loginEmail" type="email" required></div>
           <div class="form-row"><label for="loginPassword">Password</label><input id="loginPassword" type="password" required></div>
           <button class="btn" type="submit" style="width:100%">Log in</button>
-          <div class="demo">
+          <div class="demo">                            <!-- the demo accounts, to help during the presentation -->
             <b>Demo accounts</b><br>
             Student: student@opportunest.tn / student123<br>
             Club member: club@opportunest.tn / club123<br>
+            Club waiting for verification: club2@opportunest.tn / club123<br>
             Admin: admin@opportunest.tn / admin123
           </div>
         </form>
 
-        <form id="registerForm" class="hidden">
+        <form id="registerForm" class="hidden">         <!-- REGISTER form (hidden until its tab is clicked) -->
           <div class="form-row"><label for="regName">Full name</label><input id="regName" required></div>
           <div class="form-row"><label for="regEmail">Email</label><input id="regEmail" type="email" required></div>
           <div class="form-row"><label for="regPassword">Password (at least 6 characters)</label><input id="regPassword" type="password" minlength="6" required></div>
           <div class="form-row"><label for="regRole">I am a</label>
-            <select id="regRole"><option value="STUDENT">Student</option><option value="CLUB_MEMBER">Club member</option></select>
+            <select id="regRole"><option value="STUDENT">Student</option><option value="CLUB_MEMBER">Club member (request a club account)</option></select>
           </div>
-          <div class="two-cols">
-            <div class="form-row"><label for="regField">Field of study</label><input id="regField" placeholder="Computer Science"></div>
-            <div class="form-row"><label for="regLevel">Level</label><input id="regLevel" placeholder="2nd year"></div>
+          <div id="studentFields">                       <!-- Register (Student) -->
+            <div class="two-cols">
+              <div class="form-row"><label for="regField">Field of study</label><input id="regField" placeholder="Computer Science"></div>
+              <div class="form-row"><label for="regLevel">Level</label><input id="regLevel" placeholder="2nd year"></div>
+            </div>
+            <div class="form-row"><label for="regInterests">Interests (up to 5, separated by commas)</label><input id="regInterests" placeholder="web, AI, robotics"></div>
           </div>
-          <div class="form-row"><label for="regInterests">Interests</label><input id="regInterests" placeholder="web, AI, robotics"></div>
+          <div id="clubFields" class="hidden">           <!-- Request club account (ClubMember) -->
+            <div class="form-row"><label for="regClubName">Club name *</label><input id="regClubName" placeholder="HIDE Robotics Club"></div>
+            <div class="form-row"><label for="regProof">Proof of membership (link to a document)</label><input id="regProof" type="url" placeholder="https://..."></div>
+            <p class="muted" style="font-size:.85rem">An admin verifies your club before you can log in.</p>
+          </div>
           <button class="btn" type="submit" style="width:100%">Create my account</button>
         </form>
       </div>
     </section>
   </div>
 
-  <script src="js/auth.js"></script>
-  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>                    <!-- login helpers (Auth) -->
+  <script src="js/api.js"></script>                     <!-- api() and helpers -->
   <script>
-    // Already logged in? Go straight to the app.
-    if (Auth.user() && Auth.token()) window.location.href = Auth.homeFor(Auth.user());
+    if (Auth.user() && Auth.token()) window.location.href = Auth.homeFor(Auth.user()); // already logged in → go straight to the app
 
-    const message = document.getElementById('message');
-    const loginForm = document.getElementById('loginForm');
-    const registerForm = document.getElementById('registerForm');
+    const message = document.getElementById('message');           // the message box
+    const loginForm = document.getElementById('loginForm');       // the login form
+    const registerForm = document.getElementById('registerForm'); // the register form
 
-    function showTab(login) {
-      loginForm.classList.toggle('hidden', !login);
-      registerForm.classList.toggle('hidden', login);
-      document.getElementById('tabLogin').classList.toggle('active', login);
+    function showTab(login) {                                     // login = true shows the login form, false the register form
+      loginForm.classList.toggle('hidden', !login);               // hides the login form when login is false
+      registerForm.classList.toggle('hidden', login);             // hides the register form when login is true
+      document.getElementById('tabLogin').classList.toggle('active', login);     // highlights the right tab
       document.getElementById('tabRegister').classList.toggle('active', !login);
-      showMessage(message, '');
+      showMessage(message, '');                                   // clears old messages
     }
-    document.getElementById('tabLogin').onclick = () => showTab(true);
-    document.getElementById('tabRegister').onclick = () => showTab(false);
+    document.getElementById('tabLogin').onclick = () => showTab(true);     // click "Log in" tab
+    document.getElementById('tabRegister').onclick = () => showTab(false); // click "Create account" tab
 
-    loginForm.onsubmit = async (e) => {
-      e.preventDefault();
+    loginForm.onsubmit = async (e) => {                           // when the login form is submitted
+      e.preventDefault();                                         // stops the browser from reloading the page
       try {
-        const session = await api('POST', '/auth/login', {
+        const session = await api('POST', '/auth/login', {        // sends email and password to the server
           email: document.getElementById('loginEmail').value,
           password: document.getElementById('loginPassword').value,
         });
-        Auth.save(session);
-        window.location.href = Auth.homeFor(session.user);
+        Auth.save(session);                                       // stores the token and the user
+        window.location.href = Auth.homeFor(session.user);        // goes to the home page of this role
       } catch (err) {
-        showMessage(message, err.message);
+        showMessage(message, err.message);                        // e.g. "Invalid email or password"
       }
     };
 
-    registerForm.onsubmit = async (e) => {
-      e.preventDefault();
+    const roleSelect = document.getElementById('regRole');        // Student or Club member
+    roleSelect.onchange = () => {                                 // shows the fields of the chosen role
+      const club = roleSelect.value === 'CLUB_MEMBER';
+      document.getElementById('studentFields').classList.toggle('hidden', club);
+      document.getElementById('clubFields').classList.toggle('hidden', !club);
+      document.getElementById('regClubName').required = club;     // the club name is mandatory for a club
+    };
+
+    registerForm.onsubmit = async (e) => {                        // when the register form is submitted
+      e.preventDefault();                                         // stops the page reload
       try {
-        const session = await api('POST', '/auth/register', {
+        const answer = await api('POST', '/auth/register', {      // sends all the fields to the server
           fullName: document.getElementById('regName').value,
           email: document.getElementById('regEmail').value,
           password: document.getElementById('regPassword').value,
-          role: document.getElementById('regRole').value,
+          role: roleSelect.value,
           field: document.getElementById('regField').value,
           level: document.getElementById('regLevel').value,
           interests: document.getElementById('regInterests').value,
+          clubName: document.getElementById('regClubName').value,
+          proofDocument: document.getElementById('regProof').value,
         });
-        Auth.save(session);
-        window.location.href = Auth.homeFor(session.user);
+        if (answer.pending) {                                     // Request club account: wait for the admin
+          registerForm.reset(); roleSelect.onchange();
+          showTab(true);
+          showMessage(message, answer.message, 'success');
+          return;
+        }
+        Auth.save(answer);                                        // a new student is logged in directly
+        window.location.href = Auth.homeFor(answer.user);         // goes to the home page of this role
       } catch (err) {
-        showMessage(message, err.message);
+        showMessage(message, err.message);                        // e.g. "This email is already used"
       }
     };
   </script>

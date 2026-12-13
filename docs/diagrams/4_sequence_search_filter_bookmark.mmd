@@ -1,0 +1,42 @@
+---
+title: Sequence diagram – Browse, filter and bookmark an opportunity
+---
+sequenceDiagram
+    autonumber
+    actor St as Student
+    participant P as OpportunitiesPage (UI)
+    participant OC as OpportunityController
+    participant OS as OpportunityService
+    participant OR as OpportunityRepository
+    participant BC as BookmarkController
+    participant BS as BookmarkService
+    participant BR as BookmarkRepository
+    participant D as Database
+    St->>P: choose filters (type, field, location, deadline, keyword)
+    P->>OC: GET /api/opportunities?type=&field=&...
+    OC->>OS: search(filters)
+    OS->>OR: findVisible(filters)
+    OR->>D: SELECT ... WHERE status = 'VALIDATED' AND deadline >= today AND filters
+    D-->>OR: rows (+ daysLeft, applicantCount)
+    OR-->>OS: opportunities
+    OS-->>OC: opportunities
+    OC-->>P: 200 OK [opportunities]
+    P-->>St: cards sorted by deadline
+    St->>P: click "Bookmark"
+    P->>BC: POST /api/bookmarks {opportunityId}
+    BC->>BS: add(studentId, opportunityId)
+    BS->>OR: findById(opportunityId)
+    OR-->>BS: opportunity
+    BS->>BS: Opportunity.isVisibleToStudents(opportunity)
+    alt not visible (pending, rejected, closed or expired)
+        BS-->>BC: AppError 404
+        BC-->>P: 404
+        P-->>St: show error
+    else visible
+        BS->>BR: insert(studentId, opportunityId)
+        BR->>D: INSERT IGNORE INTO bookmarks
+        D-->>BR: ok
+        BS-->>BC: bookmark
+        BC-->>P: 201 Created
+        P-->>St: "★ Saved" (listed in Saved opportunities)
+    end

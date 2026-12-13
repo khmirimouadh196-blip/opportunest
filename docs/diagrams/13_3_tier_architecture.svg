@@ -39,8 +39,8 @@
 <text x="580" y="352" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Business rules in services/</text>
 <text x="580" y="376" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Login + role check on every route</text>
 <text x="580" y="400" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Factory Method creates listings</text>
-<text x="580" y="424" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Observer sends notifications</text>
-<text x="580" y="448" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Also serves the frontend files</text>
+<text x="580" y="424" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Observer: bell + email notifications</text>
+<text x="580" y="448" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Stores CVs, serves the frontend files</text>
 <rect x="1060" y="100" width="400" height="470" rx="10" fill="#f6eff9" stroke="#1f3a68" stroke-width="1.6"/>
 <text x="1260" y="130" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">TIER 3 · DATA</text>
 <path d="M1208,164 A52.0,16 0 0 1 1312,164 V237 A52.0,16 0 0 1 1208,237 Z" fill="#fff" stroke="#1f3a68" stroke-width="1.6"/>
@@ -48,8 +48,8 @@
 <text x="1260" y="212" font-size="15" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">SQL</text>
 <text x="1260" y="290" font-size="18" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Database server</text>
 <text x="1260" y="312" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">MySQL / MariaDB (XAMPP) · port 3306</text>
-<text x="1090" y="352" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• 5 tables: users, opportunities,</text>
-<text x="1090" y="376" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   bookmarks, applications, notifications</text>
+<text x="1090" y="352" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• 9 tables: users, cvs, opportunities,</text>
+<text x="1090" y="376" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   applications, notes, reports, ...</text>
 <text x="1090" y="400" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Foreign keys + UNIQUE keys keep</text>
 <text x="1090" y="424" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   the data consistent</text>
 <text x="1090" y="448" font-size="13" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Only the app server can query it</text>
@@ -79,5 +79,5 @@
 <text x="780" y="682" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Extra network hops (browser → API → database) add latency</text>
 <text x="780" y="706" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• Needs a reliable network between the tiers</text>
 <text x="780" y="730" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• More code than a single monolith for a small app</text>
-<text x="750" y="866" font-size="12" font-weight="normal" font-style="italic" text-anchor="middle" fill="#5a5a5a">Compared with 2-tier: the browser never accesses the database. Towards N-tier later: add a separate web server / API gateway (e.g. Nginx) and a mail server for FR7.</text>
+<text x="750" y="866" font-size="12" font-weight="normal" font-style="italic" text-anchor="middle" fill="#5a5a5a">Compared with 2-tier: the browser never accesses the database. Towards N-tier later: add a separate web server / API gateway (e.g. Nginx) and a real mail server for the Email Service.</text>
 </svg>

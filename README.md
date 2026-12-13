@@ -3,7 +3,10 @@
 Software Design and Architecture mini-project, 2PI 2025/2026, HIDE.
 
 OpportuNest is one platform where students find internships, hackathons and scholarships,
-save them, and track their applications. Club members publish listings and admins validate them.
+save them, apply and track their applications. Club members publish listings and manage their applicants;
+admins review listings, verify club accounts and handle reported listings.
+
+The app follows the **use case diagram v3** and the **class diagram v3** in `docs/diagrams/`.
 
 ## How to run the project (Windows)
 
@@ -34,8 +37,10 @@ To stop the server, click in the terminal and press **Ctrl + C**.
 | Role | Email | Password |
 |---|---|---|
 | Student | student@opportunest.tn | student123 |
-| Club member | club@opportunest.tn | club123 |
-| Admin | admin@opportunest.tn | admin123 |
+| Student | student2@opportunest.tn | student123 |
+| Club member (verified) | club@opportunest.tn | club123 |
+| Club member (waiting for verification: login refused until the admin verifies it) | club2@opportunest.tn | club123 |
+| Admin (admin accounts are only created by the setup script) | admin@opportunest.tn | admin123 |
 
 If MySQL has a password on your PC, put it in `backend/config.js` (`password: ''`).
 
@@ -67,14 +72,15 @@ opportunest/
 │   ├── controllers/    HTTP routes (/api/...)
 │   ├── services/       business rules
 │   ├── repositories/   SQL queries (persistence layer)
-│   ├── models/         Opportunity, Internship, Hackathon, Scholarship
+│   ├── models/         Opportunity hierarchy, User and Application rules
 │   ├── factories/      Factory Method pattern
 │   ├── observers/      Observer pattern
 │   ├── db/Database.js  Singleton pattern
 │   ├── middleware/     login and role checks
-│   └── utils/          password hashing, JWT, errors
+│   ├── utils/          password hashing, JWT, errors
+│   └── uploads/cvs/    uploaded CV files (created at run time, not in git)
 ├── database/           data tier: schema.sql, seed.sql
-└── docs/diagrams/      UML diagrams (draw.io files)
+└── docs/diagrams/      UML diagrams v3 (draw.io, Mermaid and SVG sources + PNG)
 ```
 
 ## Design patterns
@@ -82,35 +88,54 @@ opportunest/
 | Pattern | Type | Where | Problem it solves |
 |---|---|---|---|
 | **Factory Method** | Creational | `backend/factories/OpportunityFactory.js`, `backend/models/Opportunity.js` | Create the right kind of opportunity without if/else, so new types can be added without modifying existing code (Open/Closed Principle) |
-| **Observer** | Behavioral | `backend/services/ApplicationService.js` (Subject), `backend/observers/` | When an application status changes, all observers (in-app notification, email) are notified automatically, without the service knowing them |
+| **Observer** | Behavioral | `backend/observers/Subject.js` (extended by `ApplicationService` and `OpportunityService`), `backend/observers/` | New applicant alert, listing decision and status notification reach all observers (in-app bell, email through the Email Service) automatically, without the services knowing them |
 | **Singleton** (bonus) | Creational | `backend/db/Database.js` | Only one database connection pool for the whole app, with one global access point |
 
-## Implemented features
+## Implemented use cases (use case diagram v3)
 
-| # | Functional requirement | Status |
-|---|---|---|
-| FR1 | Create an account and a profile (field, level, interests) | ✅ Implemented |
-| FR2 | Browse and filter opportunities (type, field, location, deadline, keyword) | ✅ Implemented |
-| FR3 | Bookmark opportunities | ✅ Implemented |
-| FR4 | Track applications (to apply, applied, interview, accepted, rejected) | ✅ Implemented |
-| FR5 | Admin or club member: add, edit, delete listings | ✅ Implemented |
-| FR6 | Admin: validate listings | ✅ Implemented — manage users: ❌ not implemented |
-| FR7 | Receive deadline alerts by email or notification | ⚠️ Partly: in-app notifications on status change; emails are simulated (printed in the terminal); automatic deadline reminders are future work |
+| Package | Use case | Actor | Status |
+|---|---|---|---|
+| Account | Register, Log in, Manage profile, Upload CV | User / Student | ✅ |
+| Account | Reset password | User | 🕓 planned |
+| Browsing | Browse, Filter, View opportunity details, Bookmark, View saved opportunities, Remove bookmark | Student | ✅ |
+| Browsing | View recommended opportunities, Report listing | Student | 🕓 planned |
+| Applications | Apply to opportunity (profile must be complete), Track applications, Add notes to an application | Student | ✅ |
+| Applications | Withdraw application | Student | 🕓 planned |
+| Listings | Add listing (internship / hackathon / scholarship), Edit, Resubmit rejected listing, Close, Delete, View my listings | Club Member | ✅ |
+| Listings | View listing statistics | Club Member | 🕓 planned |
+| Applicant management | View applicants (with CV), Update application status | Club Member | ✅ |
+| Applicant management | Export applicants list | Club Member | 🕓 planned |
+| Club accounts | Request club account / Verify club account | Club Member / Admin | ✅ |
+| Administration | Review listing: Validate / Reject (with a comment), Handle reported listings | Admin | ✅ |
+| Administration | Manage users | Admin | 🕓 planned |
+| Notifications | Receive new applicant alert, Receive listing decision, Receive status notification (+ Send email notification) | Club Member / Student | ✅ (email simulated in the terminal) |
+| Notifications | Receive deadline alert | Student | 🕓 planned |
+
+Rules from the diagram notes: a new listing is **Pending** and hidden until an admin validates it (also for admins);
+a rejected listing goes back to its owner with the admin's comment; only the club member who owns a listing sets
+the application status (the student only tracks it); club accounts can log in only after an admin verifies them.
 
 ## API endpoints
 
 | Method | Route | Who |
 |---|---|---|
-| POST | /api/auth/register, /api/auth/login | anyone |
+| POST | /api/auth/register (student, or club account request), /api/auth/login | anyone |
 | GET, PUT | /api/users/me | logged in |
-| GET | /api/opportunities?type=&field=&location=&deadline=&q= | logged in |
-| GET | /api/opportunities/:id | logged in |
+| POST, GET | /api/users/me/cv | student |
+| GET | /api/opportunities?type=&field=&location=&deadline=&q=, /api/opportunities/:id | logged in |
 | GET | /api/opportunities/mine | club member, admin |
-| POST, PUT, DELETE | /api/opportunities(/:id) | club member, admin |
+| POST, PUT, DELETE | /api/opportunities(/:id) | club member, admin (owner) |
+| POST | /api/opportunities/:id/close | owner |
+| GET | /api/opportunities/:id/applicants | owner |
 | GET | /api/opportunities/pending | admin |
-| PATCH | /api/opportunities/:id/status | admin |
+| POST | /api/opportunities/:id/validate, /api/opportunities/:id/reject {comment} | admin |
 | GET, POST, DELETE | /api/bookmarks(/:opportunityId) | student |
-| GET, POST, PATCH, DELETE | /api/applications(/:id) | student |
+| GET, POST | /api/applications (track, apply {opportunityId, message}) | student |
+| POST | /api/applications/:id/notes {text} | student |
+| PATCH | /api/applications/:id/status {status} | owner of the listing |
+| GET | /api/applications/:id/cv | owner of the listing |
+| GET, POST | /api/admin/club-requests, /api/admin/club-requests/:id/verify | admin |
+| GET, POST | /api/admin/reports, /api/admin/reports/:id/handle {action, comment} | admin |
 | GET, POST | /api/notifications, /api/notifications/read | logged in |
 
 ## Team

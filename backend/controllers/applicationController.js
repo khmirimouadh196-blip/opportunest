@@ -1,28 +1,29 @@
-const express = require('express');
-const handle = require('./handle');
-const { requireAuth, requireRole } = require('../middleware/auth');
+// applicationController.js – presentation layer of the API for applications.
 
-module.exports = (applicationService) => {
-  const router = express.Router();
-  router.use('/applications', requireAuth, requireRole('STUDENT'));
+const express = require('express');                // to create a Router
+const handle = require('./handle');                // sends async errors to the error handler
+const { requireAuth, requireRole } = require('../middleware/auth'); // login and role checks
 
-  router.get('/applications', handle(async (req, res) => {
+module.exports = (applicationService) => {         // server.js gives the service
+  const router = express.Router();                 // a group of routes
+  const student = [requireAuth, requireRole('STUDENT')];             // Student only
+  const owner = [requireAuth, requireRole('CLUB_MEMBER', 'ADMIN')];  // owner of a listing (Admin inherits Club Member)
+
+  router.get('/applications', ...student, handle(async (req, res) => {          // GET /api/applications (Track applications)
     res.json(await applicationService.list(req.user.id));
   }));
 
-  router.post('/applications', handle(async (req, res) => {
-    res.status(201).json(await applicationService.track(req.user.id, Number(req.body.opportunityId)));
+  router.post('/applications', ...student, handle(async (req, res) => {         // POST {opportunityId, message} (Apply to opportunity)
+    res.status(201).json(await applicationService.apply(req.user.id, Number(req.body.opportunityId), req.body.message));
   }));
 
-  router.patch('/applications/:id', handle(async (req, res) => {
-    const { status, notes } = req.body;
-    res.json(await applicationService.updateStatus(Number(req.params.id), req.user.id, status, notes));
+  router.post('/applications/:id/notes', ...student, handle(async (req, res) => { // POST {text} (Add notes to an application)
+    res.status(201).json(await applicationService.addNote(Number(req.params.id), req.user.id, req.body.text));
   }));
 
-  router.delete('/applications/:id', handle(async (req, res) => {
-    await applicationService.remove(Number(req.params.id), req.user.id);
-    res.status(204).end();
+  router.patch('/applications/:id/status', ...owner, handle(async (req, res) => { // PATCH {status} (Update application status)
+    res.json(await applicationService.updateStatus(Number(req.params.id), req.user, req.body.status)); // triggers the Observer
   }));
 
-  return router;
+  return router;                                   // gives the routes back to server.js
 };

@@ -1,0 +1,38 @@
+---
+title: Sequence diagram – Update application status (Observer pattern)
+---
+sequenceDiagram
+    autonumber
+    actor CM as Club Member
+    participant P as MyListingsPage (UI)
+    participant C as ApplicationController
+    participant S as ApplicationService (Subject)
+    participant R as ApplicationRepository
+    participant I as InAppNotifier (Observer)
+    participant E as EmailNotifier (Observer)
+    participant D as Database
+    participant M as Email Service (external)
+    actor St as Student
+    CM->>P: View applicants, choose "INTERVIEW", click Update
+    P->>C: PATCH /api/applications/{id}/status {status}
+    C->>S: updateStatus(id, clubMember, INTERVIEW)
+    S->>R: findById(id)
+    R->>D: SELECT application + listing owner + student email
+    D-->>R: row
+    R-->>S: application
+    S->>S: check owner of the listing + canChangeStatus(from, to)
+    S->>R: updateStatus(id, INTERVIEW)
+    R->>D: UPDATE applications SET status = ?
+    D-->>R: ok
+    S->>S: notifyObservers({userId, email, message})
+    loop for each attached observer
+        S->>I: update(event)
+        I->>D: INSERT INTO notifications
+        S->>E: update(event)
+        E->>M: send email (simulated: console)
+    end
+    S-->>C: application
+    C-->>P: 200 OK
+    P-->>CM: "Status updated: the student was notified"
+    M-->>St: email "Your application ... is now INTERVIEW"
+    Note over St,D: Receive status notification: the bell shows the new notification

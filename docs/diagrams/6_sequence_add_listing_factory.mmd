@@ -1,0 +1,39 @@
+---
+title: Sequence diagram – Add listing (Factory Method) and review by the admin
+---
+sequenceDiagram
+    autonumber
+    actor CM as Club Member
+    participant P as MyListingsPage (UI)
+    participant C as OpportunityController
+    participant S as OpportunityService
+    participant F as HackathonFactory (Concrete Creator)
+    participant H as Hackathon (Concrete Product)
+    participant R as OpportunityRepository
+    participant D as Database
+    actor A as Admin
+    CM->>P: fill the form (type = HACKATHON) and click Publish
+    P->>C: POST /api/opportunities {type, title, ...}
+    C->>S: create(type, data, clubMember)
+    S->>S: factoryFor(type) → HackathonFactory
+    S->>F: publish(data)
+    F->>F: createOpportunity(data)
+    F->>H: new Hackathon(data)
+    F->>H: validate() (required fields, dates)
+    alt invalid data
+        H-->>S: AppError 400
+        S-->>C: 400
+        C-->>P: show error
+    else valid
+        H-->>F: ok
+        F-->>S: hackathon
+        S->>R: insert(hackathon.toRow(), PENDING, clubMemberId)
+        R->>D: INSERT INTO opportunities (status = 'PENDING')
+        D-->>R: new id
+        S-->>C: listing (PENDING, hidden from students)
+        C-->>P: 201 Created
+        P-->>CM: "Listing submitted: Pending until an admin validates it"
+    end
+    A->>C: POST /api/opportunities/{id}/validate or /reject {comment}
+    C->>S: validate() / reject() → ReviewDecision + notifyObservers
+    S-->>CM: Receive listing decision (bell + email)

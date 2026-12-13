@@ -117,7 +117,7 @@
 <polyline points="1298,880 1298,892 1310,892" fill="none" stroke="#b59f3b" stroke-width="1.2"/>
 <text x="1020" y="898" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">Each solid arrow: the club member who</text>
 <text x="1020" y="912" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">owns the listing changes the status →</text>
-<text x="1020" y="926" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">notifyObservers() → bell + email to the student.</text>
+<text x="1020" y="926" font-size="10.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">notify_observers() → bell + email to the student.</text>
 <text x="40" y="1030" font-size="16" font-weight="bold" font-style="normal" text-anchor="start" fill="#1f3a68">3) Account — users.account_status (enumeration AccountStatus)</text>
 <rect x="180" y="1050" width="1150" height="300" rx="22" fill="#fafcff" stroke="#8fa6c8" stroke-width="1.4"/>
 <circle cx="110" cy="1130" r="9" fill="#222"/>

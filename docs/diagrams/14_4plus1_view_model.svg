@@ -42,9 +42,9 @@
 <text x="920" y="611" font-size="19" font-weight="bold" font-style="normal" text-anchor="start" fill="#1f3a68">Physical view</text>
 <text x="920" y="658" font-size="13" font-weight="normal" font-style="italic" text-anchor="start" fill="#5a5a5a">Where does it run? (nodes, deployment, network)</text>
 <text x="920" y="692" font-size="13" font-weight="bold" font-style="normal" text-anchor="start" fill="#1b1b1b">UML diagrams for OpportuNest:</text>
-<text x="930" y="718" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 8_deployment_diagram — browser PC, Node.js server, MySQL</text>
+<text x="930" y="718" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 8_deployment_diagram — browser PC, Python server, MySQL</text>
 <text x="930" y="740" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 13_3_tier_architecture — client / app server / DB server</text>
-<text x="920" y="892" font-size="12.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#8a2b2b">Stakeholders: System engineers, operators (XAMPP + npm start)</text>
+<text x="920" y="892" font-size="12.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#8a2b2b">Stakeholders: System engineers, operators (XAMPP + python app.py)</text>
 <path d="M640,405 L600,440" fill="none" stroke="#1f3a68" stroke-width="2"/>
 <path d="M860,405 L900,440" fill="none" stroke="#1f3a68" stroke-width="2"/>
 <path d="M640,545 L600,580" fill="none" stroke="#1f3a68" stroke-width="2"/>

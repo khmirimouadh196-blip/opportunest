@@ -15,16 +15,16 @@ sequenceDiagram
     actor St as Student
     CM->>P: View applicants, choose "INTERVIEW", click Update
     P->>C: PATCH /api/applications/{id}/status {status}
-    C->>S: updateStatus(id, clubMember, INTERVIEW)
-    S->>R: findById(id)
+    C->>S: update_status(id, clubMember, INTERVIEW)
+    S->>R: find_by_id(id)
     R->>D: SELECT application + listing owner + student email
     D-->>R: row
     R-->>S: application
-    S->>S: check owner of the listing + canChangeStatus(from, to)
-    S->>R: updateStatus(id, INTERVIEW)
-    R->>D: UPDATE applications SET status = ?
+    S->>S: check owner of the listing + can_change_status(from, to)
+    S->>R: update_status(id, INTERVIEW)
+    R->>D: UPDATE applications SET status = %s
     D-->>R: ok
-    S->>S: notifyObservers({userId, email, message})
+    S->>S: notify_observers({userId, email, message})
     loop for each attached observer
         S->>I: update(event)
         I->>D: INSERT INTO notifications

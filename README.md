@@ -10,7 +10,8 @@ The app follows the **use case diagram v3** and the **class diagram v3** in `doc
 
 ## How to run the project (Windows)
 
-You need **Node.js** and **XAMPP** (for MySQL).
+You need **Python 3.10 or newer** (https://www.python.org/downloads/, tick **"Add python.exe to PATH"** during the
+install) and **XAMPP** (for MySQL).
 
 1. Open the **XAMPP Control Panel** and click **Start** next to **MySQL** (it turns green).
 2. Open this folder in **VS Code** and open a terminal (**Terminal → New Terminal**).
@@ -18,15 +19,15 @@ You need **Node.js** and **XAMPP** (for MySQL).
 
 ```
 cd backend
-npm install
-npm run setup
-npm start
+py -m pip install -r requirements.txt
+py setup_db.py
+py app.py
 ```
 
-- `npm install` downloads the 2 libraries (express, mysql2). Only needed the first time.
-- `npm run setup` creates the database `opportunest`, the tables and the test data.
+- `py -m pip install -r requirements.txt` downloads the 2 libraries (Flask, PyMySQL). Only needed the first time.
+- `py setup_db.py` creates the database `opportunest`, the tables and the test data.
   Run it again any time you want to reset the data.
-- `npm start` starts the server.
+- `py app.py` starts the server. (On macOS / Linux use `python3` instead of `py`.)
 
 4. Open **http://localhost:3000** in your browser.
 
@@ -42,23 +43,23 @@ To stop the server, click in the terminal and press **Ctrl + C**.
 | Club member (waiting for verification: login refused until the admin verifies it) | club2@opportunest.tn | club123 |
 | Admin (admin accounts are only created by the setup script) | admin@opportunest.tn | admin123 |
 
-If MySQL has a password on your PC, put it in `backend/config.js` (`password: ''`).
+If MySQL has a password on your PC, put it in `backend/config.py` (`"password": ""`).
 
 ## Technologies
 
 | Tier | Technology | Why |
 |---|---|---|
 | Presentation | HTML, CSS, JavaScript (no framework) | Simple, runs in every browser, nothing to build |
-| Business logic | Node.js + Express | One language (JavaScript) for the whole project; Express makes a REST API in a few lines |
+| Business logic | Python + Flask | Python is easy to read and widely taught; Flask makes a REST API in a few lines |
 | Data | MySQL / MariaDB (XAMPP) | Free relational database, easy to install, phpMyAdmin to look at the data |
 
-Security: passwords are hashed with **scrypt**, logins use a signed **JWT** token, every route checks
+Security: passwords are hashed with **scrypt** (Python `hashlib`), logins use a signed **JWT** token, every route checks
 the user's **role**, and all SQL uses `?` placeholders (no SQL injection).
 
 ## Architecture: 3-tier, layered
 
 ```
-Browser (HTML pages + api.js)  →  Express API: controllers → services → repositories  →  MySQL
+Browser (HTML pages + api.js)  →  Flask API: controllers → services → repositories  →  MySQL
      presentation tier                       business logic tier                          data tier
 ```
 
@@ -67,16 +68,19 @@ Browser (HTML pages + api.js)  →  Express API: controllers → services → re
 ```
 opportunest/
 ├── frontend/           presentation tier: HTML pages, css/style.css, js/api.js, js/auth.js, js/layout.js
-├── backend/            business logic tier
-│   ├── server.js       entry point: builds the layers and attaches the observers
-│   ├── controllers/    HTTP routes (/api/...)
+├── backend/            business logic tier (Python + Flask)
+│   ├── app.py          entry point: builds the layers and attaches the observers
+│   ├── config.py       port, database login, JWT secret
+│   ├── setup_db.py     creates the database (runs database/schema.sql and seed.sql)
+│   ├── requirements.txt  Python libraries: Flask, PyMySQL
+│   ├── controllers/    HTTP routes (/api/...), one Flask Blueprint per resource
 │   ├── services/       business rules
 │   ├── repositories/   SQL queries (persistence layer)
 │   ├── models/         Opportunity hierarchy, User and Application rules
 │   ├── factories/      Factory Method pattern
 │   ├── observers/      Observer pattern
-│   ├── db/Database.js  Singleton pattern
-│   ├── middleware/     login and role checks
+│   ├── db/database.py  Singleton pattern
+│   ├── middleware/     login and role checks (@require_auth, @require_role)
 │   ├── utils/          password hashing, JWT, errors
 │   └── uploads/cvs/    uploaded CV files (created at run time, not in git)
 ├── database/           data tier: schema.sql, seed.sql
@@ -87,9 +91,9 @@ opportunest/
 
 | Pattern | Type | Where | Problem it solves |
 |---|---|---|---|
-| **Factory Method** | Creational | `backend/factories/OpportunityFactory.js`, `backend/models/Opportunity.js` | Create the right kind of opportunity without if/else, so new types can be added without modifying existing code (Open/Closed Principle) |
-| **Observer** | Behavioral | `backend/observers/Subject.js` (extended by `ApplicationService` and `OpportunityService`), `backend/observers/` | New applicant alert, listing decision and status notification reach all observers (in-app bell, email through the Email Service) automatically, without the services knowing them |
-| **Singleton** (bonus) | Creational | `backend/db/Database.js` | Only one database connection pool for the whole app, with one global access point |
+| **Factory Method** | Creational | `backend/factories/opportunity_factory.py`, `backend/models/opportunity.py` | Create the right kind of opportunity without if/else, so new types can be added without modifying existing code (Open/Closed Principle) |
+| **Observer** | Behavioral | `backend/observers/subject.py` (extended by `ApplicationService` and `OpportunityService`), `backend/observers/` | New applicant alert, listing decision and status notification reach all observers (in-app bell, email through the Email Service) automatically, without the services knowing them |
+| **Singleton** (bonus) | Creational | `backend/db/database.py` | Only one database connection pool for the whole app, with one global access point |
 
 ## Implemented use cases (use case diagram v3)
 

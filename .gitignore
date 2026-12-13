@@ -158,3 +158,9 @@ vite.config.ts.timestamp-*
 
 # Uploaded CV files (created at run time)
 backend/uploads/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -21,8 +21,8 @@
 <text x="450.0" y="200" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">js/api.js · auth.js · layout.js</text>
 <rect x="620" y="130" width="315" height="110" rx="4" fill="#fff" stroke="#2c5c9c" stroke-width="1.3"/>
 <text x="777.5" y="160" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">API entry — controllers/ + middleware/</text>
-<text x="777.5" y="184" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">7 Express routers (/api/...)</text>
-<text x="777.5" y="200" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">requireAuth · requireRole</text>
+<text x="777.5" y="184" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">7 Flask Blueprints (/api/...)</text>
+<text x="777.5" y="200" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">@require_auth · @require_role</text>
 <rect x="50" y="300" width="900" height="150" rx="6" fill="#f0f7ef" stroke="#1f3a68" stroke-width="1.6"/>
 <rect x="50" y="300" width="235" height="150" rx="6" fill="#fff" stroke="#1f3a68" stroke-width="1.6"/>
 <text x="167" y="340" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">Layer 2</text>
@@ -56,9 +56,9 @@
 <text x="490.0" y="580" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">ListingReport · Bookmark · Application</text>
 <text x="490.0" y="596" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Notification · SQL with ? placeholders</text>
 <rect x="695" y="510" width="240" height="110" rx="4" fill="#fff" stroke="#2c5c9c" stroke-width="1.3"/>
-<text x="815.0" y="540" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">db/Database.js</text>
+<text x="815.0" y="540" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">db/database.py</text>
 <text x="815.0" y="564" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Singleton</text>
-<text x="815.0" y="580" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">one mysql2 pool (10 connections)</text>
+<text x="815.0" y="580" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">PyMySQL pool (10 connections)</text>
 <rect x="50" y="680" width="900" height="150" rx="6" fill="#f6eff9" stroke="#1f3a68" stroke-width="1.6"/>
 <rect x="50" y="680" width="235" height="150" rx="6" fill="#fff" stroke="#1f3a68" stroke-width="1.6"/>
 <text x="167" y="720" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">Layer 4</text>
@@ -87,8 +87,8 @@
 <text x="1015" y="150" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#fff">1</text>
 <text x="1040" y="150" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">Student clicks &quot;Save&quot; on opportunities.html</text>
 <text x="1040" y="169" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">→ api(&quot;POST&quot;, &quot;/bookmarks&quot;, {opportunityId})</text>
-<text x="1040" y="188" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">→ bookmarkController: requireAuth +</text>
-<text x="1040" y="207" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   requireRole(&quot;STUDENT&quot;)</text>
+<text x="1040" y="188" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">→ bookmark_controller: @require_auth +</text>
+<text x="1040" y="207" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">   @require_role(&quot;STUDENT&quot;)</text>
 <path d="M1185,252 L1185,308" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#fill)"/>
 <rect x="990" y="310" width="390" height="130" rx="6" fill="#fff" stroke="#b9c6da" stroke-width="1.2"/>
 <circle cx="1015" cy="335" r="13" fill="#1f3a68"/>
@@ -102,7 +102,7 @@
 <text x="1015" y="530" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#fff">3</text>
 <text x="1040" y="530" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">BookmarkRepository.insert():</text>
 <text x="1040" y="549" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">INSERT IGNORE INTO bookmarks</text>
-<text x="1040" y="568" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">(student_id, opportunity_id) VALUES (?, ?)</text>
+<text x="1040" y="568" font-size="12" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">(student_id, opportunity_id) VALUES (%s, %s)</text>
 <path d="M1185,632 L1185,688" fill="none" stroke="#999" stroke-width="1.5" marker-end="url(#fill)"/>
 <rect x="990" y="690" width="390" height="130" rx="6" fill="#fff" stroke="#b9c6da" stroke-width="1.2"/>
 <circle cx="1015" cy="715" r="13" fill="#1f3a68"/>

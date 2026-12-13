@@ -7,5 +7,5 @@
   1 admin), 14 example opportunities in every status, applications, notes and one reported listing.
   All organizations are fictional.
 
-The easiest way to run both files is `npm run setup` in the `backend` folder (it also resets the data).
+The easiest way to run both files is `py setup_db.py` in the `backend` folder (it also resets the data).
 You can also import them in phpMyAdmin (http://localhost/phpmyadmin → Import): first schema.sql, then seed.sql.

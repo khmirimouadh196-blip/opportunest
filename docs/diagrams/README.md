@@ -16,8 +16,12 @@ and a `.png` file (for Word or PowerPoint).
 | `8_deployment_diagram` | Deployment diagram: nodes, execution environments, artifacts, artifact dependencies, communication paths | Physical | 16–19 |
 | `13_3_tier_architecture` | 3-tier style: client / application server / database server, with advantages and disadvantages | Physical | 38–43 |
 
-These diagrams already exist in the repository and still fit the code: `1_use_case_diagram` (scenarios),
-`2_class_diagram` (logical) and the sequence diagrams `3`–`6` (process).
+The sequence diagrams `3`–`6` (process) also exist in the repository.
+
+`1_use_case_diagram.drawio` (scenarios) and `2_class_diagram.drawio` (logical, part 1 of 3) are version 3.
+Version 3 includes features that are not in the code of this repository yet (for example CV upload,
+listing reports, club account verification and blocking users). Their `.png` files and the pages in
+`OpportuNest_all_diagrams.drawio` still show the previous version.
 
 ## Changes to the existing diagrams
 

@@ -225,94 +225,114 @@ class Svg:
 # 7. Component diagram (development view)
 # =====================================================================================
 def component_diagram():
-    s = Svg(1800, 1140, 'OpportuNest – Component Diagram')
-    s.frame(30, 80, 390, 970, 'Presentation tier', None, P_FILL, tabw=250)
-    s.frame(460, 80, 960, 970, 'Business logic tier', None, B_FILL, tabw=250)
-    s.frame(1490, 80, 280, 970, 'Data tier', None, D_FILL, tabw=150)
+    s = Svg(1800, 1250, 'OpportuNest – Component Diagram (development view)',
+            '3-tier, layered client–server · drawn from the code in frontend/, backend/ and database/ (use cases v3)')
+    s.frame(30, 80, 390, 1060, 'Presentation tier', 'frontend/ — HTML, CSS, JavaScript', P_FILL, tabw=250)
+    s.frame(460, 80, 960, 1060, 'Business logic tier', 'backend/ — Python + Flask REST API', B_FILL, tabw=250)
+    s.frame(1490, 80, 280, 1060, 'Data tier', 'MySQL / MariaDB (XAMPP)', D_FILL, tabw=150)
 
     # ---- frontend ----
-    s.component(60, 140, 320, 360, 'UI Pages', top=True)
-    pages = ['index.html', 'opportunities.html', 'bookmarks.html', 'applications.html',
-             'manage.html', 'admin.html', 'profile.html']
+    s.component(60, 140, 320, 360, 'UI Pages', ['+ css/style.css'], top=True)
+    pages = ['index.html – log in / register / club request', 'opportunities.html – browse, filter, apply',
+             'bookmarks.html – saved opportunities', 'applications.html – track + notes',
+             'manage.html – my listings + applicants', 'admin.html – review, clubs, reports',
+             'profile.html – profile + CV upload']
     for i, n in enumerate(pages):
         s.rect(80, 205 + i * 40, 280, 32, fill=P_FILL, stroke='#8fb0d9', rx=4, sw=1)
-        s.text(220, 226 + i * 40, n, 12)
-    s.component(60, 540, 320, 80, 'layout.js')
-    s.component(60, 650, 320, 80, 'auth.js')
-    s.component(60, 760, 320, 100, 'api.js')
-    s.dep([(220, 500), (220, 540)])
-    s.dep([(220, 620), (220, 650)])
-    s.dep([(220, 760), (220, 730)])
+        s.text(220, 226 + i * 40, n, 11.5)
+    s.component(60, 540, 320, 80, 'layout.js', ['navbar + notification bell'])
+    s.component(60, 650, 320, 80, 'auth.js  (Auth)', ['JWT + user kept in localStorage'])
+    s.component(60, 760, 320, 100, 'api.js  (ApiClient)', ['fetch() + "Authorization: Bearer <JWT>"',
+                                                          'file upload (base64) / download'])
+    s.dep([(220, 500), (220, 540)], '«use»', 228, 525, 'start')
+    s.dep([(220, 620), (220, 650)], '«use»', 228, 639, 'start')
+    s.dep([(220, 760), (220, 730)], '«use» Auth.token()', 228, 749, 'start')
     s.dep([(60, 460), (45, 460), (45, 830), (60, 830)])
+    s.text(40, 650, '«use» api()', 11, fill=RED, style='italic', rotate=-90)
 
     # ---- backend ----
     for x, t in [(770, 'Controllers'), (995, 'Services'), (1225, 'Repositories')]:
         s.text(x, 152, t, 13.5, 'bold', fill=NAVY)
-    s.component(490, 165, 150, 720, 'app.py')
-    rows = [  # y, h, controller, service, repository
-        (165, 80, 'AuthController', 'AuthService', 'UserRepository'),
-        (258, 80, 'CvController', 'CvService', 'CvRepository'),
-        (351, 160, 'OpportunityController', 'OpportunityService', 'OpportunityRepository'),
-        (524, 80, 'BookmarkController', 'BookmarkService', 'BookmarkRepository'),
-        (617, 80, 'ApplicationController', 'ApplicationService', 'ApplicationRepository'),
-        (710, 80, 'AdminController', 'AdminService', 'ListingReportRepository'),
-        (803, 80, 'NotificationController', 'NotificationService', 'NotificationRepository'),
+    s.component(490, 165, 150, 720, 'app.py', ['(Flask app)'], top=True)
+    s.lines(500, 240, ['• creates repositories,', '  services, controllers', '  (dependency injection)', '',
+                       '• attaches the observers', '  to the 2 Subjects:', '  OpportunityService,', '  ApplicationService', '',
+                       '• mounts /api routers', '', '• serves frontend/', '', '• JSON error handler'], 11.5, lh=17, anchor='start')
+    rows = [  # y, h, controller, ctrl sub, service, service sub, repository, repo sub
+        (165, 80, 'AuthController', '/api/auth · /api/users/me', 'AuthService', 'register · club request · login', 'UserRepository', []),
+        (258, 80, 'CvController', '/api/users/me/cv', 'CvService', 'upload CV · view applicant CV', 'CvRepository', ['files: uploads/cvs/']),
+        (351, 160, 'OpportunityController', '/api/opportunities', 'OpportunityService', None, 'OpportunityRepository', ['+ ReviewDecisionRepository']),
+        (524, 80, 'BookmarkController', '/api/bookmarks', 'BookmarkService', 'visible listings only', 'BookmarkRepository', []),
+        (617, 80, 'ApplicationController', '/api/applications', 'ApplicationService', 'Subject · apply · status', 'ApplicationRepository', ['+ notes']),
+        (710, 80, 'AdminController', '/api/admin/...', 'AdminService', 'verify clubs · reports', 'ListingReportRepository', []),
+        (803, 80, 'NotificationController', '/api/notifications', 'NotificationService', 'list · mark all read', 'NotificationRepository', []),
     ]
-    for y, h, c, sv, r in rows:
+    for y, h, c, cs, sv, ss, r, rs in rows:
         mid = y + h // 2
-        s.component(680, y, 180, h, c, name_size=13)
-        if h > 80:
-            s.component(900, y, 190, h, sv, top=True, name_size=13)
-            s.component(915, y + 70, 160, 60, 'OpportunityFactory', fill=A_FILL, icon=False, name_size=12)
+        s.component(680, y, 180, h, c, [cs], name_size=13)
+        if ss is None:
+            s.component(900, y, 190, h, sv, ['Subject (Observer)'], top=True, name_size=13)
+            s.component(915, y + 64, 160, 86, 'OpportunityFactory',
+                        ['Factory Method →', 'Internship · Hackathon ·', 'Scholarship (models/)'],
+                        fill=A_FILL, icon=False, name_size=12)
         else:
-            s.component(900, y, 190, h, sv, name_size=13)
-        s.component(1130, y, 190, h, r, name_size=12 if len(r) > 21 else 12.5)
+            s.component(900, y, 190, h, sv, [ss], name_size=13)
+        s.component(1130, y, 190, h, r, rs, name_size=12 if len(r) > 21 else 12.5)
         s.dep([(640, mid), (680, mid)])
         s.dep([(860, mid), (900, mid)])
         s.dep([(1090, mid), (1130, mid)])
         s.path([(1320, mid), (1350, mid)], dashed=True, arrow=None)
     s.path([(1350, 205), (1350, 965)], dashed=True, arrow=None)
     s.dep([(1350, 965), (1320, 965)])
+    s.text(1364, 560, '«use» Database.get_instance()', 11, fill=RED, style='italic', rotate=90)
 
     # bottom row
-    s.component(490, 920, 150, 90, 'utils/', name_size=13)
-    s.component(680, 920, 180, 90, 'middleware/auth.py', name_size=13)
-    s.component(900, 920, 190, 90, 'Observers', name_size=13)
-    s.component(1130, 920, 190, 90, 'db/database.py', name_size=13)
-    s.dep([(770, 883), (770, 920)])
+    s.component(490, 920, 150, 90, 'utils/', ['jwt_util.py · password.py', '(scrypt) · AppError'], name_size=13)
+    s.component(680, 920, 180, 90, 'middleware/auth.py', ['@require_auth', '@require_role(*roles)'], name_size=13)
+    s.component(900, 920, 190, 90, 'Observers', ['InAppNotifier → bell', 'EmailNotifier → Email Service'], name_size=13)
+    s.component(1130, 920, 190, 90, 'db/database.py', ['Singleton', 'pool of PyMySQL connections'], name_size=13)
+    s.dep([(770, 883), (770, 920)], '«use»', 778, 905, 'start')
     s.dep([(680, 965), (640, 965)])
     # the Subjects require NotificationObserver, the Observers component provides it (assembly)
     s.path([(995, 883), (995, 890)], arrow=None, color=NAVY, sw=1.5)
     s.socket(995, 902, 'up')
     s.lollipop(995, 902)
     s.path([(995, 912), (995, 920)], arrow=None, color=NAVY, sw=1.5)
-    s.text(977, 899, 'NotificationObserver', 10.5, 'bold', 'end', NAVY)
+    s.text(1013, 899, 'NotificationObserver.update()', 10.5, 'bold', 'start', NAVY)
     # InAppNotifier -> NotificationRepository
     s.pathd('M1090,945 L1110,945 L1110,843 L1130,843', dashed=True)
     # SQL connection
     s.port(1320, 990)
     s.assembly_h(1320, 1520, 990, 1455, 'SQL', ly=1025)
+    s.text(1455, 1040, 'TCP 3306', 11, fill=NAVY, bg=True)
 
     # ---- data tier ----
-    s.cylinder(1520, 905, 220, 135, fill='#fff')
-    s.text(1630, 975, '«database»', 11, fill=GREY)
-    s.text(1630, 998, 'MySQL', 15, 'bold')
+    s.cylinder(1520, 700, 220, 380, fill='#fff')
+    s.text(1630, 770, '«database»', 11, fill=GREY)
+    s.text(1630, 792, 'MySQL / MariaDB', 15, 'bold')
+    s.text(1630, 812, 'database: opportunest', 12.5)
+    s.lines(1630, 842, ['users', 'cvs', 'opportunities', 'review_decisions', 'listing_reports', 'bookmarks',
+                        'applications', 'notes', 'notifications'], 11.5, fill=RED)
+    s.note(1510, 140, 240, 110, ['EmailNotifier stands for the', 'external actor "Email Service":', 'it only prints the email in', 'the server console (simulated).'])
+    s.note(1510, 270, 240, 75, ['schema.sql + seed.sql are', 'loaded once by setup_db.py', '(python setup_db.py).'])
+    s.note(1510, 365, 240, 92, ['CV files are stored in', 'backend/uploads/cvs/;', 'the cvs table keeps the', 'file name and path.'])
 
     s.port(380, 300); s.port(490, 300)
-    s.assembly_h(380, 490, 300, 440, 'HTTP', ly=336)
+    s.assembly_h(380, 490, 300, 440, 'HTTP GET pages', ly=336)
     s.port(380, 810); s.port(490, 810)
-    s.assembly_h(380, 490, 810, 440, 'REST API', ly=846)
+    s.assembly_h(380, 490, 810, 440, 'REST /api/* JSON', ly=846)
+    s.text(490, 1100, 'Also: Bookmark-, Application- and AdminService read OpportunityRepository / OpportunityService; '
+           'AuthService uses utils/ (scrypt, JWT) and CvRepository.', 11, anchor='start', fill=GREY, style='italic')
 
     # ---- legend ----
-    y = 1100
+    y = 1200
     s.lollipop(50, y - 4); s.text(66, y, 'provided interface', 12, anchor='start')
     s.socket(220, y - 4, 'left'); s.text(214 + 22, y, 'required interface', 12, anchor='start')
     s.port(400, y - 4); s.text(414, y, 'port', 12, anchor='start')
     s.path([(470, y - 4), (520, y - 4)], arrow=None, color=NAVY, sw=1.5)
-    s.text(528, y, 'assembly connector', 12, anchor='start')
-    s.dep([(720, y - 4), (770, y - 4)]); s.text(778, y, 'dependency', 12, anchor='start')
-    s.raw(f'<use href="#cmp" x="880" y="{y - 16}" width="18" height="20"/>')
-    s.text(906, y, 'component', 12, anchor='start')
+    s.text(528, y, 'assembly connector (required ⟶ provided)', 12, anchor='start')
+    s.dep([(820, y - 4), (870, y - 4)]); s.text(878, y, 'dependency («use»)', 12, anchor='start')
+    s.raw(f'<use href="#cmp" x="1030" y="{y - 16}" width="18" height="20"/>')
+    s.text(1056, y, 'component', 12, anchor='start')
     s.save('7_component_diagram.svg')
 
 
@@ -320,46 +340,57 @@ def component_diagram():
 # 8. Deployment diagram (physical view)
 # =====================================================================================
 def deployment_diagram():
-    s = Svg(1690, 720, 'OpportuNest – Deployment Diagram')
-    s.raw('<g transform="translate(0,-80)">')
+    s = Svg(1690, 990, 'OpportuNest – Deployment Diagram (physical view)',
+            'nodes, execution environments, artifacts and communication paths')
     # client
-    s.node(30, 200, 390, 405, '«device»', 'User PC')
-    s.env(55, 280, 340, 305, 'Web browser')
-    s.artifact(75, 340, 300, 55, 'HTML pages')
-    s.artifact(75, 425, 300, 55, 'JS + CSS')
-    s.artifact(75, 510, 300, 55, 'localStorage', stereo='«storage»')
-    s.dep([(225, 395), (225, 425)])
-    s.dep([(225, 480), (225, 510)])
+    s.node(30, 230, 390, 470, '«device»', 'User PC / phone', 'student, club member or admin')
+    s.env(55, 310, 340, 370, 'Web browser (Chrome / Edge / Firefox)')
+    s.artifact(75, 370, 300, 80, 'frontend pages (*.html)', ['index, opportunities, bookmarks, applications,', 'manage, admin, profile'])
+    s.artifact(75, 480, 300, 70, 'js/api.js · auth.js · layout.js', ['+ css/style.css'])
+    s.artifact(75, 580, 300, 70, 'localStorage', ['opportunest_token (JWT), opportunest_user'], stereo='«storage»')
+    s.dep([(225, 450), (225, 480)], '«use»', 233, 469, 'start')
+    s.dep([(225, 550), (225, 580)], '«use»', 233, 569, 'start')
 
     # application server
-    s.node(600, 170, 460, 580, '«device»', 'Application server')
-    s.env(625, 250, 410, 480, 'Python 3')
-    s.artifact(645, 310, 370, 50, 'app.py')
-    s.artifact(645, 380, 370, 50, 'backend/')
-    s.artifact(645, 450, 370, 50, 'Python packages')
-    s.artifact(645, 520, 370, 50, 'config.py')
-    s.artifact(645, 590, 370, 50, 'frontend/')
-    s.artifact(645, 660, 370, 50, 'uploads/cvs/', stereo='«storage»')
-    s.dep([(830, 360), (830, 380)])
-    s.dep([(830, 430), (830, 450)])
-    s.dep([(645, 405), (633, 405), (633, 545), (645, 545)])
-    s.dep([(1015, 335), (1027, 335), (1027, 615), (1015, 615)])
+    s.node(600, 170, 460, 690, '«device»', 'Application server', 'demo: the team laptop (localhost)')
+    s.env(625, 250, 410, 590, 'Python 3 runtime')
+    s.artifact(645, 295, 370, 65, 'app.py', ['Flask app · listens on port 3000'])
+    s.artifact(645, 385, 370, 85, 'backend/ modules', ['controllers/ services/ repositories/ models/',
+                                                       'factories/ observers/ db/ middleware/ utils/'])
+    s.artifact(645, 495, 370, 65, 'Python packages', ['Flask 3 · PyMySQL (pip install -r requirements.txt)'])
+    s.artifact(645, 585, 370, 65, 'config.py', ['port, database login, JWT secret'])
+    s.artifact(645, 675, 370, 62, 'frontend/ (static files)', ['sent to the browser by Flask (static folder)'])
+    s.artifact(645, 760, 370, 62, 'uploads/cvs/', ['CV files uploaded by students'], stereo='«storage»')
+    s.dep([(830, 360), (830, 385)])
+    s.dep([(830, 470), (830, 495)])
+    s.dep([(645, 430), (633, 430), (633, 617), (645, 617)])
+    s.dep([(1015, 327), (1027, 327), (1027, 706), (1015, 706)])
+    s.text(1016, 520, '«serve»', 11, fill=RED, style='italic', rotate=90)
 
     # database server
-    s.node(1200, 240, 440, 325, '«device»', 'Database server')
-    s.env(1225, 320, 390, 225, 'MySQL / MariaDB')
-    s.artifact(1245, 380, 350, 55, 'opportunest', stereo='«schema»')
-    s.artifact(1245, 465, 350, 55, 'schema.sql + seed.sql')
-    s.dep([(1420, 465), (1420, 435)])
+    s.node(1200, 240, 440, 430, '«device»', 'Database server', 'demo: the same laptop (XAMPP)')
+    s.env(1225, 320, 390, 320, 'MySQL / MariaDB — port 3306')
+    s.artifact(1245, 380, 350, 115, 'opportunest', ['users · cvs · opportunities · review_decisions', 'listing_reports · bookmarks · applications',
+                                                     'notes · notifications (9 tables, foreign keys)'], stereo='«schema»')
+    s.artifact(1245, 530, 350, 80, 'database/schema.sql + seed.sql', ['run by setup_db.py (python setup_db.py)'])
+    s.dep([(1420, 530), (1420, 495)], '«create»', 1428, 518, 'start')
 
     # communication paths
-    s.path([(438, 420), (600, 420)], arrow=None, color='#222', sw=2)
-    s.text(519, 406, 'HTTP', 12, 'bold', fill=RED, bg=True)
-    s.text(446, 440, '0..*', 11, anchor='start'); s.text(592, 440, '1', 11, anchor='end')
-    s.path([(1078, 420), (1200, 420)], arrow=None, color='#222', sw=2)
-    s.text(1139, 406, 'TCP/IP', 12, 'bold', fill=RED, bg=True)
-    s.text(1086, 440, '1', 11, anchor='start'); s.text(1192, 440, '1', 11, anchor='end')
-    s.raw('</g>')
+    s.path([(438, 450), (600, 450)], arrow=None, color='#222', sw=2)
+    s.text(519, 436, 'HTTP (port 3000)', 12, 'bold', fill=RED, bg=True)
+    s.text(519, 472, 'pages + JSON + JWT', 11.5, fill=GREY, bg=True)
+    s.text(446, 490, '0..*', 11, anchor='start'); s.text(592, 490, '1', 11, anchor='end')
+    s.path([(1078, 450), (1200, 450)], arrow=None, color='#222', sw=2)
+    s.text(1139, 436, 'TCP/IP (port 3306)', 12, 'bold', fill=RED, bg=True)
+    s.text(1139, 472, 'SQL via PyMySQL', 11.5, fill=GREY, bg=True)
+    s.text(1086, 490, '1', 11, anchor='start'); s.text(1192, 490, '1', 11, anchor='end')
+
+    s.rect(30, 890, 1630, 70, fill='#f5f5f5', stroke='#bbb', sw=1, rx=4)
+    s.lines(46, 918, ['Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with "python app.py", '
+                      'and the app is opened at http://localhost:3000.',
+                      'The tiers only talk over the network (HTTP, TCP 3306), so each node can be moved to its own machine by '
+                      'changing config.py. The external Email Service is simulated: emails are printed in the console.'],
+            12.5, lh=22, anchor='start')
     s.save('8_deployment_diagram.svg')
 
 
@@ -603,25 +634,61 @@ def state_diagrams():
 # 12. N-layer architecture
 # =====================================================================================
 def n_layer():
-    s = Svg(1000, 700, 'OpportuNest – N-Layer Architecture')
+    s = Svg(1420, 960, 'OpportuNest – N-Layer Architecture (4 layers)',
+            'Richards (2015) layered style applied to the code · separation of concerns, closed layers')
     layers = [
-        (100, 'Presentation', P_FILL, [(300, 300, 'frontend/'), (620, 315, 'controllers/ + middleware/')]),
-        (250, 'Business', B_FILL, [(300, 200, 'services/'), (515, 205, 'factories/ + models/'), (735, 200, 'observers/')]),
-        (400, 'Persistence', S_FILL, [(300, 380, 'repositories/'), (695, 240, 'db/database.py')]),
-        (550, 'Database', D_FILL, [(300, 635, 'MySQL')]),
+        (110, 'Layer 1', 'Presentation', ['shows data, collects input,', 'receives HTTP requests'], P_FILL, [
+            (300, 300, 'Browser — frontend/', ['7 HTML pages + css/style.css', 'js/api.js · auth.js · layout.js']),
+            (620, 315, 'API entry — controllers/ + middleware/', ['7 Flask Blueprints (/api/...)', '@require_auth · @require_role'])]),
+        (300, 'Layer 2', 'Business', ['functional rules: validation,', 'permissions, statuses'], B_FILL, [
+            (300, 200, 'services/', ['Auth · Cv · Opportunity', 'Bookmark · Application', 'Admin · Notification']),
+            (515, 205, 'factories/ + models/', ['Factory Method', 'Opportunity hierarchy', 'User · Application rules']),
+            (735, 200, 'observers/', ['Observer pattern: Subject', 'InAppNotifier', 'EmailNotifier'])]),
+        (490, 'Layer 3', 'Persistence', ['CRUD with SQL; hides the', 'database from upper layers'], S_FILL, [
+            (300, 380, 'repositories/', ['User · Cv · Opportunity · ReviewDecision', 'ListingReport · Bookmark · Application', 'Notification · SQL with ? placeholders']),
+            (695, 240, 'db/database.py', ['Singleton', 'PyMySQL pool (10 connections)'])]),
+        (680, 'Layer 4', 'Database', ['stores and returns', 'the data'], D_FILL, [
+            (300, 635, 'MySQL / MariaDB — database "opportunest"',
+             ['users · cvs · opportunities · review_decisions · listing_reports',
+              'bookmarks · applications · notes · notifications · foreign keys · UNIQUE pairs'])]),
     ]
-    for y, name, fill, boxes in layers:
-        s.rect(50, y, 900, 100, fill=fill, stroke=NAVY, sw=1.6, rx=6)
-        s.rect(50, y, 235, 100, fill='#fff', stroke=NAVY, sw=1.6, rx=6)
-        s.text(167, y + 57, name, 19, 'bold', fill=NAVY)
-        for x, w, t in boxes:
-            s.rect(x, y + 20, w, 60, fill='#fff', stroke=BLUE, sw=1.3, rx=4)
-            s.text(x + w / 2, y + 55, t, 14, 'bold')
-    for y in (200, 350, 500):
-        s.path([(560, y + 2), (560, y + 47)], arrow='fat', color=NAVY, sw=4)
-        s.path([(700, y + 47), (700, y + 2)], arrow='fat', color=NAVY, sw=4)
-        s.text(548, y + 30, 'calls', 12, 'bold', 'end', NAVY)
-        s.text(712, y + 30, 'returns', 12, 'bold', 'start', NAVY)
+    for y, num, name, desc, fill, boxes in layers:
+        s.rect(50, y, 900, 150, fill=fill, stroke=NAVY, sw=1.6, rx=6)
+        s.rect(50, y, 235, 150, fill='#fff', stroke=NAVY, sw=1.6, rx=6)
+        s.text(167, y + 40, num, 12, fill=GREY)
+        s.text(167, y + 66, name, 19, 'bold', fill=NAVY)
+        s.lines(167, y + 92, desc, 11.5, fill=GREY)
+        for x, w, t, subs in boxes:
+            s.rect(x, y + 20, w, 110, fill='#fff', stroke=BLUE, sw=1.3, rx=4)
+            s.text(x + w / 2, y + 50, t, 13.5, 'bold')
+            s.lines(x + w / 2, y + 74, subs, 11.5, fill=RED)
+    for y in (260, 450, 640):
+        s.path([(560, y + 2), (560, y + 37)], arrow='fat', color=NAVY, sw=4)
+        s.path([(700, y + 37), (700, y + 2)], arrow='fat', color=NAVY, sw=4)
+        s.text(548, y + 25, 'calls', 12, 'bold', 'end', NAVY)
+        s.text(712, y + 25, 'returns data / errors', 12, 'bold', 'start', NAVY)
+
+    s.text(1185, 98, 'Example — bookmark an opportunity (FR3)', 14, 'bold', fill=NAVY)
+    steps = [
+        ['Student clicks "Save" on opportunities.html', '→ api("POST", "/bookmarks", {opportunityId})',
+         '→ bookmark_controller: @require_auth +', '   @require_role("STUDENT")'],
+        ['BookmarkService.add():', 'checks that the opportunity is visible', '(VALIDATED, not expired), else AppError 404'],
+        ['BookmarkRepository.insert():', 'INSERT IGNORE INTO bookmarks', '(student_id, opportunity_id) VALUES (%s, %s)'],
+        ['row saved in the bookmarks table;', 'the UNIQUE pair prevents duplicates'],
+    ]
+    for i, (y, lines_) in enumerate(zip((110, 300, 490, 680), steps)):
+        s.rect(990, y + 10, 390, 130, fill='#fff', stroke='#b9c6da', sw=1.2, rx=6)
+        s.raw(f'<circle cx="1015" cy="{y + 35}" r="13" fill="{NAVY}"/>')
+        s.text(1015, y + 40, str(i + 1), 13, 'bold', fill='#fff')
+        s.lines(1040, y + 40, lines_, 12, lh=19, anchor='start')
+        if i < 3:
+            s.path([(1185, y + 142), (1185, y + 198)], arrow='fill', color='#999', sw=1.5)
+
+    s.rect(50, 860, 1330, 72, fill='#f5f5f5', stroke='#bbb', sw=1, rx=4)
+    s.lines(66, 888, ['Closed layers: a request goes down one layer at a time (page → controller → service → repository → MySQL) '
+                      'and the result comes back up.',
+                      'Separation of concerns: if a rule changes (e.g. who may update an application status), only services/ changes — '
+                      'the pages and the SQL stay untouched.'], 12.5, lh=22, anchor='start')
     s.save('12_n_layer_architecture.svg')
 
 
@@ -629,15 +696,22 @@ def n_layer():
 # 13. 3-tier architecture
 # =====================================================================================
 def three_tier():
-    s = Svg(1500, 570, 'OpportuNest – 3-Tier Architecture')
+    s = Svg(1500, 890, 'OpportuNest – 3-Tier Architecture',
+            'client (presentation) · application server (business logic) · database server (data)')
     panels = [
-        (40, 'TIER 1 · PRESENTATION', 'Web browser', P_FILL),
-        (550, 'TIER 2 · BUSINESS LOGIC', 'Application server', B_FILL),
-        (1060, 'TIER 3 · DATA', 'Database server', D_FILL),
+        (40, 'TIER 1 · PRESENTATION', 'Client — web browser', 'HTML · CSS · JavaScript (no framework)', P_FILL,
+         ['• Shows the pages and captures input', '• Light logic only: formats dates,', '   days left, shows errors (api.js)',
+          '• Keeps the JWT in localStorage', '• Never talks to MySQL directly']),
+        (550, 'TIER 2 · BUSINESS LOGIC', 'Application server', 'Python + Flask · port 3000', B_FILL,
+         ['• Business rules in services/', '• Login + role check on every route', '• Factory Method creates listings',
+          '• Observer: bell + email notifications', '• Stores CVs, serves the frontend files']),
+        (1060, 'TIER 3 · DATA', 'Database server', 'MySQL / MariaDB (XAMPP) · port 3306', D_FILL,
+         ['• 9 tables: users, cvs, opportunities,', '   applications, notes, reports, ...',
+          '• Foreign keys + UNIQUE keys keep', '   the data consistent', '• Only the app server can query it']),
     ]
-    for x, tier, name, fill in panels:
+    for x, tier, name, tech, fill, bullets in panels:
         cx = x + 200
-        s.rect(x, 100, 400, 220, fill=fill, stroke=NAVY, sw=1.6, rx=10)
+        s.rect(x, 100, 400, 470, fill=fill, stroke=NAVY, sw=1.6, rx=10)
         s.text(cx, 130, tier, 13, 'bold', fill=NAVY)
         if x == 40:
             s.rect(cx - 62, 148, 124, 82, fill='#fff', stroke=NAVY, sw=1.6, rx=6)
@@ -653,23 +727,35 @@ def three_tier():
         else:
             s.cylinder(cx - 52, 148, 104, 105, fill='#fff')
             s.text(cx, 212, 'SQL', 15, 'bold', fill=NAVY)
-        s.text(cx, 292, name, 18, 'bold')
+        s.text(cx, 290, name, 18, 'bold')
+        s.text(cx, 312, tech, 12.5, fill=RED)
+        s.lines(x + 30, 352, bullets, 13, lh=24, anchor='start')
 
-    for x1, x2, top, bot in [(440, 550, 'request', 'response'), (950, 1060, 'query', 'rows')]:
+    for x1, x2, top1, top2, bot in [(440, 550, 'request', 'JSON + JWT', 'HTML / JSON'), (950, 1060, 'SQL query', '? placeholders', 'rows')]:
         cx = (x1 + x2) / 2
-        s.path([(x1 + 4, 195), (x2 - 4, 195)], arrow='fill', color='#222', sw=2)
-        s.path([(x2 - 4, 235), (x1 + 4, 235)], arrow='fill', color='#222', sw=2)
-        s.text(cx, 183, top, 12, 'bold', fill=RED)
-        s.text(cx, 256, bot, 12, 'bold', fill=RED)
+        s.path([(x1 + 4, 335), (x2 - 4, 335)], arrow='fill', color='#222', sw=2)
+        s.path([(x2 - 4, 375), (x1 + 4, 375)], arrow='fill', color='#222', sw=2)
+        s.text(cx, 306, top1, 12, 'bold', fill=RED)
+        s.text(cx, 322, top2, 11, fill=RED)
+        s.text(cx, 396, 'response', 12, 'bold', fill=RED)
+        s.text(cx, 411, bot, 11, fill=RED)
 
-    s.rect(40, 360, 700, 170, fill='#f3faf2', stroke='#8bb88a', sw=1.3, rx=8)
-    s.text(60, 392, 'Advantages', 15, 'bold', 'start', '#2e6b2d')
-    s.lines(60, 422, ['• Separation of concerns', '• Security: only the server talks to the database',
-                      '• Each tier can move to its own machine', '• Easier updates'], 13, lh=26, anchor='start')
-    s.rect(760, 360, 700, 170, fill='#fbf3f2', stroke='#c99491', sw=1.3, rx=8)
-    s.text(780, 392, 'Disadvantages', 15, 'bold', 'start', '#8a2b2b')
-    s.lines(780, 422, ['• More pieces to run', '• Extra network hops add latency',
-                       '• Needs a reliable network', '• More code than a monolith'], 13, lh=26, anchor='start')
+    s.rect(40, 600, 700, 230, fill='#f3faf2', stroke='#8bb88a', sw=1.3, rx=8)
+    s.text(60, 630, 'Advantages for OpportuNest', 15, 'bold', 'start', '#2e6b2d')
+    s.lines(60, 658, ['• Separation of concerns: pages, rules and data live in frontend/,',
+                      '   backend/ and database/',
+                      '• Security: passwords hashed (scrypt), SQL only on the server,',
+                      '   every API route checks the JWT and the role',
+                      '• Scalability: each tier can move to its own machine (config.py only)',
+                      '• Easier updates: a rule change in services/ does not touch the UI'], 12.5, lh=24, anchor='start')
+    s.rect(760, 600, 700, 230, fill='#fbf3f2', stroke='#c99491', sw=1.3, rx=8)
+    s.text(780, 630, 'Disadvantages / costs', 15, 'bold', 'start', '#8a2b2b')
+    s.lines(780, 658, ['• More pieces to run: XAMPP (MySQL) + python app.py',
+                       '• Extra network hops (browser → API → database) add latency',
+                       '• Needs a reliable network between the tiers',
+                       '• More code than a single monolith for a small app'], 12.5, lh=24, anchor='start')
+    s.text(750, 866, 'Compared with 2-tier: the browser never accesses the database. Towards N-tier later: add a separate web '
+           'server / API gateway (e.g. Nginx) and a real mail server for the Email Service.', 12, fill=GREY, style='italic')
     s.save('13_3_tier_architecture.svg')
 
 

@@ -46,12 +46,12 @@
 <text x="830.0" y="234" font-size="12" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">demo: the team laptop (localhost)</text>
 <rect x="625" y="250" width="410" height="590" rx="6" fill="#fff" stroke="#2c5c9c" stroke-width="1.4"/>
 <text x="830.0" y="270" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«executionEnvironment»</text>
-<text x="830.0" y="289" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Node.js runtime</text>
+<text x="830.0" y="289" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Python 3 runtime</text>
 <rect x="645" y="295" width="370" height="65" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
 <use href="#art" x="991" y="302" width="16" height="20"/>
 <text x="830.0" y="316.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
-<text x="830.0" y="334.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">server.js</text>
-<text x="830.0" y="350.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Express app · listens on port 3000</text>
+<text x="830.0" y="334.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">app.py</text>
+<text x="830.0" y="350.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Flask app · listens on port 3000</text>
 <rect x="645" y="385" width="370" height="85" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
 <use href="#art" x="991" y="392" width="16" height="20"/>
 <text x="830.0" y="409.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
@@ -61,18 +61,18 @@
 <rect x="645" y="495" width="370" height="65" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
 <use href="#art" x="991" y="502" width="16" height="20"/>
 <text x="830.0" y="516.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
-<text x="830.0" y="534.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">node_modules/</text>
-<text x="830.0" y="550.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">express 4 · mysql2 3 (npm install)</text>
+<text x="830.0" y="534.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">Python packages</text>
+<text x="830.0" y="550.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Flask 3 · PyMySQL (pip install -r requirements.txt)</text>
 <rect x="645" y="585" width="370" height="65" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
 <use href="#art" x="991" y="592" width="16" height="20"/>
 <text x="830.0" y="606.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
-<text x="830.0" y="624.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">config.js</text>
+<text x="830.0" y="624.0" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">config.py</text>
 <text x="830.0" y="640.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">port, database login, JWT secret</text>
 <rect x="645" y="675" width="370" height="62" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
 <use href="#art" x="991" y="682" width="16" height="20"/>
 <text x="830.0" y="694.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
 <text x="830.0" y="712.5" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">frontend/ (static files)</text>
-<text x="830.0" y="728.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">sent to the browser by express.static</text>
+<text x="830.0" y="728.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">sent to the browser by Flask (static folder)</text>
 <rect x="645" y="760" width="370" height="62" rx="0" fill="#fffaf0" stroke="#a8862a" stroke-width="1.4"/>
 <use href="#art" x="991" y="767" width="16" height="20"/>
 <text x="830.0" y="779.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«storage»</text>
@@ -103,7 +103,7 @@
 <use href="#art" x="1571" y="537" width="16" height="20"/>
 <text x="1420.0" y="558.5" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«artifact»</text>
 <text x="1420.0" y="576.5" font-size="13.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">database/schema.sql + seed.sql</text>
-<text x="1420.0" y="592.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">run by setup.js (npm run setup)</text>
+<text x="1420.0" y="592.5" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">run by setup_db.py (python setup_db.py)</text>
 <path d="M1420,530 L1420,495" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="1428" y="518" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#8a2b2b">«create»</text>
 <path d="M438,450 L600,450" fill="none" stroke="#222" stroke-width="2"/>
@@ -116,11 +116,11 @@
 <path d="M1078,450 L1200,450" fill="none" stroke="#222" stroke-width="2"/>
 <rect x="1077.7" y="424.0" width="122.6" height="17.0" fill="#fff" fill-opacity="0.95"/>
 <text x="1139" y="436" font-size="12" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">TCP/IP (port 3306)</text>
-<rect x="1092.5" y="460.5" width="92.9" height="16.5" fill="#fff" fill-opacity="0.95"/>
-<text x="1139" y="472" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">SQL via mysql2</text>
+<rect x="1089.4" y="460.5" width="99.2" height="16.5" fill="#fff" fill-opacity="0.95"/>
+<text x="1139" y="472" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">SQL via PyMySQL</text>
 <text x="1086" y="490" font-size="11" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">1</text>
 <text x="1192" y="490" font-size="11" font-weight="normal" font-style="normal" text-anchor="end" fill="#1b1b1b">1</text>
 <rect x="30" y="890" width="1630" height="70" rx="4" fill="#f5f5f5" stroke="#bbb" stroke-width="1"/>
-<text x="46" y="918" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with &quot;npm start&quot;, and the app is opened at http://localhost:3000.</text>
-<text x="46" y="940" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">The tiers only talk over the network (HTTP, TCP 3306), so each node can be moved to its own machine by changing config.js. The external Email Service is simulated: emails are printed in the console.</text>
+<text x="46" y="918" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with &quot;python app.py&quot;, and the app is opened at http://localhost:3000.</text>
+<text x="46" y="940" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">The tiers only talk over the network (HTTP, TCP 3306), so each node can be moved to its own machine by changing config.py. The external Email Service is simulated: emails are printed in the console.</text>
 </svg>

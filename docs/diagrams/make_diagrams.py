@@ -228,7 +228,7 @@ def component_diagram():
     s = Svg(1800, 1250, 'OpportuNest – Component Diagram (development view)',
             '3-tier, layered client–server · drawn from the code in frontend/, backend/ and database/ (use cases v3)')
     s.frame(30, 80, 390, 1060, 'Presentation tier', 'frontend/ — HTML, CSS, JavaScript', P_FILL, tabw=250)
-    s.frame(460, 80, 960, 1060, 'Business logic tier', 'backend/ — Node.js + Express REST API', B_FILL, tabw=250)
+    s.frame(460, 80, 960, 1060, 'Business logic tier', 'backend/ — Python + Flask REST API', B_FILL, tabw=250)
     s.frame(1490, 80, 280, 1060, 'Data tier', 'MySQL / MariaDB (XAMPP)', D_FILL, tabw=150)
 
     # ---- frontend ----
@@ -253,7 +253,7 @@ def component_diagram():
     # ---- backend ----
     for x, t in [(770, 'Controllers'), (995, 'Services'), (1225, 'Repositories')]:
         s.text(x, 152, t, 13.5, 'bold', fill=NAVY)
-    s.component(490, 165, 150, 720, 'server.js', ['(Express app)'], top=True)
+    s.component(490, 165, 150, 720, 'app.py', ['(Flask app)'], top=True)
     s.lines(500, 240, ['• creates repositories,', '  services, controllers', '  (dependency injection)', '',
                        '• attaches the observers', '  to the 2 Subjects:', '  OpportunityService,', '  ApplicationService', '',
                        '• mounts /api routers', '', '• serves frontend/', '', '• JSON error handler'], 11.5, lh=17, anchor='start')
@@ -283,13 +283,13 @@ def component_diagram():
         s.path([(1320, mid), (1350, mid)], dashed=True, arrow=None)
     s.path([(1350, 205), (1350, 965)], dashed=True, arrow=None)
     s.dep([(1350, 965), (1320, 965)])
-    s.text(1364, 560, '«use» Database.getInstance()', 11, fill=RED, style='italic', rotate=90)
+    s.text(1364, 560, '«use» Database.get_instance()', 11, fill=RED, style='italic', rotate=90)
 
     # bottom row
-    s.component(490, 920, 150, 90, 'utils/', ['jwt.js · password.js', '(scrypt) · AppError'], name_size=13)
-    s.component(680, 920, 180, 90, 'middleware/auth.js', ['requireAuth', 'requireRole(...roles)'], name_size=13)
+    s.component(490, 920, 150, 90, 'utils/', ['jwt_util.py · password.py', '(scrypt) · AppError'], name_size=13)
+    s.component(680, 920, 180, 90, 'middleware/auth.py', ['@require_auth', '@require_role(*roles)'], name_size=13)
     s.component(900, 920, 190, 90, 'Observers', ['InAppNotifier → bell', 'EmailNotifier → Email Service'], name_size=13)
-    s.component(1130, 920, 190, 90, 'db/Database.js', ['Singleton', 'one mysql2 pool'], name_size=13)
+    s.component(1130, 920, 190, 90, 'db/database.py', ['Singleton', 'pool of PyMySQL connections'], name_size=13)
     s.dep([(770, 883), (770, 920)], '«use»', 778, 905, 'start')
     s.dep([(680, 965), (640, 965)])
     # the Subjects require NotificationObserver, the Observers component provides it (assembly)
@@ -313,7 +313,7 @@ def component_diagram():
     s.lines(1630, 842, ['users', 'cvs', 'opportunities', 'review_decisions', 'listing_reports', 'bookmarks',
                         'applications', 'notes', 'notifications'], 11.5, fill=RED)
     s.note(1510, 140, 240, 110, ['EmailNotifier stands for the', 'external actor "Email Service":', 'it only prints the email in', 'the server console (simulated).'])
-    s.note(1510, 270, 240, 75, ['schema.sql + seed.sql are', 'loaded once by setup.js', '(npm run setup).'])
+    s.note(1510, 270, 240, 75, ['schema.sql + seed.sql are', 'loaded once by setup_db.py', '(python setup_db.py).'])
     s.note(1510, 365, 240, 92, ['CV files are stored in', 'backend/uploads/cvs/;', 'the cvs table keeps the', 'file name and path.'])
 
     s.port(380, 300); s.port(490, 300)
@@ -353,13 +353,13 @@ def deployment_diagram():
 
     # application server
     s.node(600, 170, 460, 690, '«device»', 'Application server', 'demo: the team laptop (localhost)')
-    s.env(625, 250, 410, 590, 'Node.js runtime')
-    s.artifact(645, 295, 370, 65, 'server.js', ['Express app · listens on port 3000'])
+    s.env(625, 250, 410, 590, 'Python 3 runtime')
+    s.artifact(645, 295, 370, 65, 'app.py', ['Flask app · listens on port 3000'])
     s.artifact(645, 385, 370, 85, 'backend/ modules', ['controllers/ services/ repositories/ models/',
                                                        'factories/ observers/ db/ middleware/ utils/'])
-    s.artifact(645, 495, 370, 65, 'node_modules/', ['express 4 · mysql2 3 (npm install)'])
-    s.artifact(645, 585, 370, 65, 'config.js', ['port, database login, JWT secret'])
-    s.artifact(645, 675, 370, 62, 'frontend/ (static files)', ['sent to the browser by express.static'])
+    s.artifact(645, 495, 370, 65, 'Python packages', ['Flask 3 · PyMySQL (pip install -r requirements.txt)'])
+    s.artifact(645, 585, 370, 65, 'config.py', ['port, database login, JWT secret'])
+    s.artifact(645, 675, 370, 62, 'frontend/ (static files)', ['sent to the browser by Flask (static folder)'])
     s.artifact(645, 760, 370, 62, 'uploads/cvs/', ['CV files uploaded by students'], stereo='«storage»')
     s.dep([(830, 360), (830, 385)])
     s.dep([(830, 470), (830, 495)])
@@ -372,7 +372,7 @@ def deployment_diagram():
     s.env(1225, 320, 390, 320, 'MySQL / MariaDB — port 3306')
     s.artifact(1245, 380, 350, 115, 'opportunest', ['users · cvs · opportunities · review_decisions', 'listing_reports · bookmarks · applications',
                                                      'notes · notifications (9 tables, foreign keys)'], stereo='«schema»')
-    s.artifact(1245, 530, 350, 80, 'database/schema.sql + seed.sql', ['run by setup.js (npm run setup)'])
+    s.artifact(1245, 530, 350, 80, 'database/schema.sql + seed.sql', ['run by setup_db.py (python setup_db.py)'])
     s.dep([(1420, 530), (1420, 495)], '«create»', 1428, 518, 'start')
 
     # communication paths
@@ -382,14 +382,14 @@ def deployment_diagram():
     s.text(446, 490, '0..*', 11, anchor='start'); s.text(592, 490, '1', 11, anchor='end')
     s.path([(1078, 450), (1200, 450)], arrow=None, color='#222', sw=2)
     s.text(1139, 436, 'TCP/IP (port 3306)', 12, 'bold', fill=RED, bg=True)
-    s.text(1139, 472, 'SQL via mysql2', 11.5, fill=GREY, bg=True)
+    s.text(1139, 472, 'SQL via PyMySQL', 11.5, fill=GREY, bg=True)
     s.text(1086, 490, '1', 11, anchor='start'); s.text(1192, 490, '1', 11, anchor='end')
 
     s.rect(30, 890, 1630, 70, fill='#f5f5f5', stroke='#bbb', sw=1, rx=4)
-    s.lines(46, 918, ['Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with "npm start", '
+    s.lines(46, 918, ['Demo setup: all three nodes are the same Windows PC — MySQL is started in XAMPP, the API with "python app.py", '
                       'and the app is opened at http://localhost:3000.',
                       'The tiers only talk over the network (HTTP, TCP 3306), so each node can be moved to its own machine by '
-                      'changing config.js. The external Email Service is simulated: emails are printed in the console.'],
+                      'changing config.py. The external Email Service is simulated: emails are printed in the console.'],
             12.5, lh=22, anchor='start')
     s.save('8_deployment_diagram.svg')
 
@@ -406,17 +406,17 @@ def package_diagram():
                                                '  layout.js  (navbar, bell)', '', 'css/', '  style.css'], fill=P_FILL)
     s.package(300, 140, 970, 770, 'backend', [], fill=B_FILL)
     s.rect(565, 170, 215, 55, fill='#fff', stroke=BLUE, rx=3)
-    s.text(672, 193, 'server.js', 13.5, 'bold')
+    s.text(672, 193, 'app.py', 13.5, 'bold')
     s.text(672, 212, 'composition root (wires all objects)', 11, fill=GREY)
 
     c = [315, 565, 805, 1035]
     W = 215
-    s.package(c[1], 280, W, 105, 'controllers', ['authController · cvController',
-                                                 'opportunityController',
-                                                 'bookmarkController · adminController',
-                                                 'applicationController',
-                                                 'notificationController · handle'], size=10.5)
-    s.package(c[2], 280, W, 105, 'middleware', ['auth.js: requireAuth,', '            requireRole'])
+    s.package(c[1], 280, W, 105, 'controllers', ['auth_controller · cv_controller',
+                                                 'opportunity_controller',
+                                                 'bookmark_controller',
+                                                 'application_controller',
+                                                 'admin_controller · notification_…'], size=10.5)
+    s.package(c[2], 280, W, 105, 'middleware', ['auth.py: @require_auth,', '         @require_role'])
     s.package(c[0], 450, 200, 105, 'observers', ['Subject', 'NotificationObserver «interface»', 'InAppNotifier', 'EmailNotifier'])
     s.package(c[1], 450, W, 105, 'services', ['AuthService · CvService', 'OpportunityService «subject»',
                                               'ApplicationService «subject»', 'BookmarkService · AdminService',
@@ -428,7 +428,7 @@ def package_diagram():
                                                   'Bookmark · Application', 'Notification', '(each one: …Repository)'], size=10.5)
     s.package(c[2], 620, W, 105, 'models', ['Opportunity «abstract»', 'Internship · Hackathon · Scholarship',
                                             'User (profile rules)', 'Application (status rules)'], size=10.5)
-    s.package(c[1], 790, W, 80, 'db', ['Database «singleton»', 'mysql2 connection pool'])
+    s.package(c[1], 790, W, 80, 'db', ['Database «singleton»', 'PyMySQL connection pool'])
     s.package(1300, 700, 195, 200, 'database', ['schema.sql', 'seed.sql', '', '9 tables: users, cvs,', 'opportunities,',
                                                'review_decisions,', 'listing_reports, bookmarks,', 'applications, notes,', 'notifications'], fill=D_FILL, size=10.5)
 
@@ -446,10 +446,10 @@ def package_diagram():
     s.dep([(1020, 672), (1100, 672), (1100, 555)], '«import»', 1108, 610, 'start')
     s.dep([(415, 555), (415, 672), (565, 672)], '«use»', 490, 664)
     s.dep([(740, 725), (740, 790)], '«import»', 748, 762, 'start')
-    s.dep([(780, 830), (1300, 830)], '«SQL» via mysql2', 1040, 822)
+    s.dep([(780, 830), (1300, 830)], '«SQL» via PyMySQL', 1040, 822)
 
     s.text(320, 893, 'Dashed arrow = dependency: the package at the tail uses or imports the package at the head. '
-           'server.js also creates the services and repositories and attaches the observers.',
+           'app.py also creates the services and repositories and attaches the observers.',
            11.5, anchor='start', fill=GREY, style='italic')
     s.save('9_package_diagram.svg')
 
@@ -460,7 +460,7 @@ def package_diagram():
 def activity_diagram():
     s = Svg(1400, 1560, 'OpportuNest – Activity Diagram: publish, review and resubmit a listing',
             'process view · use cases Add listing, Review listing (Validate / Reject), Resubmit rejected listing, Receive listing decision')
-    lanes = [(40, 400, 'Club member (browser)', P_FILL), (440, 520, 'OpportuNest server (Express API)', B_FILL),
+    lanes = [(40, 400, 'Club member (browser)', P_FILL), (440, 520, 'OpportuNest server (Flask API)', B_FILL),
              (960, 400, 'Admin (browser)', D_FILL)]
     for x, w, t, f in lanes:
         s.rect(x, 88, w, 1440, fill=f, stroke=NAVY, sw=1.4)
@@ -474,7 +474,7 @@ def activity_diagram():
     s.action(240, 330, 300, 56, 'Submit the form', ['POST /opportunities  or  PUT /opportunities/:id'])
     s.flow([(390, 330), (540, 330)])
 
-    s.action(700, 330, 320, 56, 'Check login and role', ['requireAuth · requireRole(CLUB_MEMBER, ADMIN)'])
+    s.action(700, 330, 320, 56, 'Check login and role', ['@require_auth · @require_role(CLUB_MEMBER, ADMIN)'])
     s.flow([(700, 358), (700, 395)])
     s.diamond(700, 415)
     s.text(728, 420, 'token valid and role allowed?', 11, anchor='start', style='italic', fill=GREY)
@@ -484,7 +484,7 @@ def activity_diagram():
     s.diamond(700, 580)
     s.text(728, 585, 'type known?', 11, anchor='start', style='italic', fill=GREY)
     s.flow([(700, 600), (700, 637)], '[yes]', 708, 624, 'start', bg=False)
-    s.action(700, 665, 320, 56, 'factory.publish(data)', ['createOpportunity() + validate()'])
+    s.action(700, 665, 320, 56, 'factory.publish(data)', ['create_opportunity() + validate()'])
     s.flow([(700, 693), (700, 730)])
     s.diamond(700, 750)
     s.text(728, 746, 'valid? (required fields,', 11, anchor='start', style='italic', fill=GREY)
@@ -523,7 +523,7 @@ def activity_diagram():
     s.path([(1030, 1080), (900, 1080), (900, 1110), (870, 1110)], arrow='fill', color='#222', sw=1.5)
     s.path([(1030, 1165), (900, 1165), (900, 1135), (870, 1135)], arrow='fill', color='#222', sw=1.5)
     s.action(700, 1122, 340, 72, 'Save the decision', ['UPDATE opportunities SET status', 'INSERT INTO review_decisions',
-                                                       'notifyObservers() → bell + email'])
+                                                       'notify_observers() → bell + email'])
     s.flow([(700, 1158), (700, 1200)])
     s.diamond(700, 1220)
     s.text(728, 1214, 'decision?', 11, anchor='start', style='italic', fill=GREY)
@@ -608,7 +608,7 @@ def state_diagrams():
     s.path([(330, 785), (330, 700), (1200, 700), (1200, 785)], dashed=True, arrow='open')
     s.path([(605, 785), (605, 700)], dashed=True, arrow=None)
     s.text(760, 692, 'withdraw [student] (planned: Withdraw application)', 11.5, fill=RED, bg=True)
-    s.note(1010, 880, 300, 66, ['Each solid arrow: the club member who', 'owns the listing changes the status →', 'notifyObservers() → bell + email to the student.'], size=10.5)
+    s.note(1010, 880, 300, 66, ['Each solid arrow: the club member who', 'owns the listing changes the status →', 'notify_observers() → bell + email to the student.'], size=10.5)
 
     # ---- 3) account ----
     s.text(40, 1030, '3) Account — users.account_status (enumeration AccountStatus)', 16, 'bold', 'start', NAVY)
@@ -639,14 +639,14 @@ def n_layer():
     layers = [
         (110, 'Layer 1', 'Presentation', ['shows data, collects input,', 'receives HTTP requests'], P_FILL, [
             (300, 300, 'Browser — frontend/', ['7 HTML pages + css/style.css', 'js/api.js · auth.js · layout.js']),
-            (620, 315, 'API entry — controllers/ + middleware/', ['7 Express routers (/api/...)', 'requireAuth · requireRole'])]),
+            (620, 315, 'API entry — controllers/ + middleware/', ['7 Flask Blueprints (/api/...)', '@require_auth · @require_role'])]),
         (300, 'Layer 2', 'Business', ['functional rules: validation,', 'permissions, statuses'], B_FILL, [
             (300, 200, 'services/', ['Auth · Cv · Opportunity', 'Bookmark · Application', 'Admin · Notification']),
             (515, 205, 'factories/ + models/', ['Factory Method', 'Opportunity hierarchy', 'User · Application rules']),
             (735, 200, 'observers/', ['Observer pattern: Subject', 'InAppNotifier', 'EmailNotifier'])]),
         (490, 'Layer 3', 'Persistence', ['CRUD with SQL; hides the', 'database from upper layers'], S_FILL, [
             (300, 380, 'repositories/', ['User · Cv · Opportunity · ReviewDecision', 'ListingReport · Bookmark · Application', 'Notification · SQL with ? placeholders']),
-            (695, 240, 'db/Database.js', ['Singleton', 'one mysql2 pool (10 connections)'])]),
+            (695, 240, 'db/database.py', ['Singleton', 'PyMySQL pool (10 connections)'])]),
         (680, 'Layer 4', 'Database', ['stores and returns', 'the data'], D_FILL, [
             (300, 635, 'MySQL / MariaDB — database "opportunest"',
              ['users · cvs · opportunities · review_decisions · listing_reports',
@@ -671,9 +671,9 @@ def n_layer():
     s.text(1185, 98, 'Example — bookmark an opportunity (FR3)', 14, 'bold', fill=NAVY)
     steps = [
         ['Student clicks "Save" on opportunities.html', '→ api("POST", "/bookmarks", {opportunityId})',
-         '→ bookmarkController: requireAuth +', '   requireRole("STUDENT")'],
+         '→ bookmark_controller: @require_auth +', '   @require_role("STUDENT")'],
         ['BookmarkService.add():', 'checks that the opportunity is visible', '(VALIDATED, not expired), else AppError 404'],
-        ['BookmarkRepository.insert():', 'INSERT IGNORE INTO bookmarks', '(student_id, opportunity_id) VALUES (?, ?)'],
+        ['BookmarkRepository.insert():', 'INSERT IGNORE INTO bookmarks', '(student_id, opportunity_id) VALUES (%s, %s)'],
         ['row saved in the bookmarks table;', 'the UNIQUE pair prevents duplicates'],
     ]
     for i, (y, lines_) in enumerate(zip((110, 300, 490, 680), steps)):
@@ -702,7 +702,7 @@ def three_tier():
         (40, 'TIER 1 · PRESENTATION', 'Client — web browser', 'HTML · CSS · JavaScript (no framework)', P_FILL,
          ['• Shows the pages and captures input', '• Light logic only: formats dates,', '   days left, shows errors (api.js)',
           '• Keeps the JWT in localStorage', '• Never talks to MySQL directly']),
-        (550, 'TIER 2 · BUSINESS LOGIC', 'Application server', 'Node.js + Express · port 3000', B_FILL,
+        (550, 'TIER 2 · BUSINESS LOGIC', 'Application server', 'Python + Flask · port 3000', B_FILL,
          ['• Business rules in services/', '• Login + role check on every route', '• Factory Method creates listings',
           '• Observer: bell + email notifications', '• Stores CVs, serves the frontend files']),
         (1060, 'TIER 3 · DATA', 'Database server', 'MySQL / MariaDB (XAMPP) · port 3306', D_FILL,
@@ -746,11 +746,11 @@ def three_tier():
                       '   backend/ and database/',
                       '• Security: passwords hashed (scrypt), SQL only on the server,',
                       '   every API route checks the JWT and the role',
-                      '• Scalability: each tier can move to its own machine (config.js only)',
+                      '• Scalability: each tier can move to its own machine (config.py only)',
                       '• Easier updates: a rule change in services/ does not touch the UI'], 12.5, lh=24, anchor='start')
     s.rect(760, 600, 700, 230, fill='#fbf3f2', stroke='#c99491', sw=1.3, rx=8)
     s.text(780, 630, 'Disadvantages / costs', 15, 'bold', 'start', '#8a2b2b')
-    s.lines(780, 658, ['• More pieces to run: XAMPP (MySQL) + npm start',
+    s.lines(780, 658, ['• More pieces to run: XAMPP (MySQL) + python app.py',
                        '• Extra network hops (browser → API → database) add latency',
                        '• Needs a reliable network between the tiers',
                        '• More code than a single monolith for a small app'], 12.5, lh=24, anchor='start')
@@ -781,9 +781,9 @@ def four_plus_one():
           '11_state_machine_diagrams — listing, application, account'],
          'System designer, integrators, testers'),
         (900, 580, 'Physical view', D_FILL, '#e6d6ef', 'Where does it run? (nodes, deployment, network)',
-         ['8_deployment_diagram — browser PC, Node.js server, MySQL',
+         ['8_deployment_diagram — browser PC, Python server, MySQL',
           '13_3_tier_architecture — client / app server / DB server'],
-         'System engineers, operators (XAMPP + npm start)'),
+         'System engineers, operators (XAMPP + python app.py)'),
     ]
     for x, y, t, fill, head, q, items, who in boxes:
         s.rect(x, y, 560, 330, fill=fill, stroke=NAVY, sw=1.6, rx=8)

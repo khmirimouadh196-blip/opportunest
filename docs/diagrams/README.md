@@ -34,6 +34,8 @@ and they match the code in `frontend/`, `backend/` and `database/`.
   gets CLOSED; ApplicationStatus is APPLIED / INTERVIEW / ACCEPTED / REJECTED / WITHDRAWN; new CV and Note classes;
   Application and Bookmark are association classes; ReviewDecision and ListingReport are kept in their own tables.
 - The old draw.io sequence diagrams were replaced by Mermaid sources (`.mmd`), which are plain text and easy to change.
+- The backend is written in **Python + Flask** (it was Node.js + Express): the component, deployment, package,
+  N-layer, 3-tier and 4+1 diagrams and the sequence diagrams use the Python file and method names.
   The old files are still in the git history.
 
 ## How to regenerate

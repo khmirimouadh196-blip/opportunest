@@ -12,8 +12,8 @@ sequenceDiagram
     U->>P: enter email and password
     P->>C: POST /api/auth/login {email, password}
     C->>S: login(email, password)
-    S->>R: findByEmail(email)
-    R->>D: SELECT * FROM users WHERE email = ?
+    S->>R: find_by_email(email)
+    R->>D: SELECT * FROM users WHERE email = %s
     D-->>R: row
     R-->>S: user (with passwordHash, accountStatus)
     alt unknown email or wrong password
@@ -29,7 +29,7 @@ sequenceDiagram
         C-->>P: 403
         P-->>U: show message
     else ACTIVE
-        S->>S: checkPassword() + jwt.sign({id, role})
+        S->>S: check_password() + jwt_util.sign({id, role})
         S-->>C: {token, user}
         C-->>P: 200 OK {token, user}
         P->>P: Auth.save(token, user)

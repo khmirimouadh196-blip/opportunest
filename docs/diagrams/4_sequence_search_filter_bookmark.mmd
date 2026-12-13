@@ -15,7 +15,7 @@ sequenceDiagram
     St->>P: choose filters (type, field, location, deadline, keyword)
     P->>OC: GET /api/opportunities?type=&field=&...
     OC->>OS: search(filters)
-    OS->>OR: findVisible(filters)
+    OS->>OR: find_visible(filters)
     OR->>D: SELECT ... WHERE status = 'VALIDATED' AND deadline >= today AND filters
     D-->>OR: rows (+ daysLeft, applicantCount)
     OR-->>OS: opportunities
@@ -25,9 +25,9 @@ sequenceDiagram
     St->>P: click "Bookmark"
     P->>BC: POST /api/bookmarks {opportunityId}
     BC->>BS: add(studentId, opportunityId)
-    BS->>OR: findById(opportunityId)
+    BS->>OR: find_by_id(opportunityId)
     OR-->>BS: opportunity
-    BS->>BS: Opportunity.isVisibleToStudents(opportunity)
+    BS->>BS: Opportunity.is_visible_to_students(opportunity)
     alt not visible (pending, rejected, closed or expired)
         BS-->>BC: AppError 404
         BC-->>P: 404

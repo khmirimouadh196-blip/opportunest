@@ -16,7 +16,7 @@
 <rect x="460" y="108" width="960" height="1032" rx="0" fill="#f0f7ef" stroke="#1f3a68" stroke-width="1.6"/>
 <rect x="460" y="80" width="250" height="28" rx="0" fill="#f0f7ef" stroke="#1f3a68" stroke-width="1.6"/>
 <text x="472" y="100" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1f3a68">Business logic tier</text>
-<text x="474" y="130" font-size="12.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#5a5a5a">backend/ — Node.js + Express REST API</text>
+<text x="474" y="130" font-size="12.5" font-weight="normal" font-style="italic" text-anchor="start" fill="#5a5a5a">backend/ — Python + Flask REST API</text>
 <rect x="1490" y="108" width="280" height="1032" rx="0" fill="#f6eff9" stroke="#1f3a68" stroke-width="1.6"/>
 <rect x="1490" y="80" width="150" height="28" rx="0" fill="#f6eff9" stroke="#1f3a68" stroke-width="1.6"/>
 <text x="1502" y="100" font-size="15" font-weight="bold" font-style="normal" text-anchor="start" fill="#1f3a68">Data tier</text>
@@ -70,8 +70,8 @@
 <rect x="490" y="165" width="150" height="720" rx="3" fill="#fff" stroke="#2c5c9c" stroke-width="1.6"/>
 <use href="#cmp" x="614" y="172" width="18" height="20"/>
 <text x="565.0" y="185" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«component»</text>
-<text x="565.0" y="203" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">server.js</text>
-<text x="565.0" y="220" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">(Express app)</text>
+<text x="565.0" y="203" font-size="14" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">app.py</text>
+<text x="565.0" y="220" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">(Flask app)</text>
 <text x="500" y="240" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">• creates repositories,</text>
 <text x="500" y="257" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">  services, controllers</text>
 <text x="500" y="274" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">  (dependency injection)</text>
@@ -223,19 +223,19 @@
 <path d="M1320,843 L1350,843" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4"/>
 <path d="M1350,205 L1350,965" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4"/>
 <path d="M1350,965 L1320,965" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<text x="1364" y="560" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#8a2b2b" transform="rotate(90 1364 560)">«use» Database.getInstance()</text>
+<text x="1364" y="560" font-size="11" font-weight="normal" font-style="italic" text-anchor="middle" fill="#8a2b2b" transform="rotate(90 1364 560)">«use» Database.get_instance()</text>
 <rect x="490" y="920" width="150" height="90" rx="3" fill="#fff" stroke="#2c5c9c" stroke-width="1.6"/>
 <use href="#cmp" x="614" y="927" width="18" height="20"/>
 <text x="565.0" y="947.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«component»</text>
 <text x="565.0" y="964.0" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">utils/</text>
-<text x="565.0" y="981.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">jwt.js · password.js</text>
+<text x="565.0" y="981.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">jwt_util.py · password.py</text>
 <text x="565.0" y="995.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">(scrypt) · AppError</text>
 <rect x="680" y="920" width="180" height="90" rx="3" fill="#fff" stroke="#2c5c9c" stroke-width="1.6"/>
 <use href="#cmp" x="834" y="927" width="18" height="20"/>
 <text x="770.0" y="947.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«component»</text>
-<text x="770.0" y="964.0" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">middleware/auth.js</text>
-<text x="770.0" y="981.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">requireAuth</text>
-<text x="770.0" y="995.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">requireRole(...roles)</text>
+<text x="770.0" y="964.0" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">middleware/auth.py</text>
+<text x="770.0" y="981.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">@require_auth</text>
+<text x="770.0" y="995.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">@require_role(*roles)</text>
 <rect x="900" y="920" width="190" height="90" rx="3" fill="#fff" stroke="#2c5c9c" stroke-width="1.6"/>
 <use href="#cmp" x="1064" y="927" width="18" height="20"/>
 <text x="995.0" y="947.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«component»</text>
@@ -245,9 +245,9 @@
 <rect x="1130" y="920" width="190" height="90" rx="3" fill="#fff" stroke="#2c5c9c" stroke-width="1.6"/>
 <use href="#cmp" x="1294" y="927" width="18" height="20"/>
 <text x="1225.0" y="947.0" font-size="11" font-weight="normal" font-style="normal" text-anchor="middle" fill="#5a5a5a">«component»</text>
-<text x="1225.0" y="964.0" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">db/Database.js</text>
+<text x="1225.0" y="964.0" font-size="13" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1b1b1b">db/database.py</text>
 <text x="1225.0" y="981.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">Singleton</text>
-<text x="1225.0" y="995.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">one mysql2 pool</text>
+<text x="1225.0" y="995.0" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#8a2b2b">pool of PyMySQL connections</text>
 <path d="M770,883 L770,920" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="778" y="905" font-size="11" font-weight="normal" font-style="italic" text-anchor="start" fill="#8a2b2b">«use»</text>
 <path d="M680,965 L640,965" fill="none" stroke="#333" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
@@ -289,8 +289,8 @@
 <polygon points="1510,270 1738,270 1750,282 1750,345 1510,345" fill="#fffbe0" stroke="#b59f3b" stroke-width="1.2"/>
 <polyline points="1738,270 1738,282 1750,282" fill="none" stroke="#b59f3b" stroke-width="1.2"/>
 <text x="1520" y="288" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">schema.sql + seed.sql are</text>
-<text x="1520" y="304" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">loaded once by setup.js</text>
-<text x="1520" y="320" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">(npm run setup).</text>
+<text x="1520" y="304" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">loaded once by setup_db.py</text>
+<text x="1520" y="320" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">(python setup_db.py).</text>
 <polygon points="1510,365 1738,365 1750,377 1750,457 1510,457" fill="#fffbe0" stroke="#b59f3b" stroke-width="1.2"/>
 <polyline points="1738,365 1738,377 1750,377" fill="none" stroke="#b59f3b" stroke-width="1.2"/>
 <text x="1520" y="383" font-size="11.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#4a4020">CV files are stored in</text>

@@ -31,6 +31,9 @@ py app.py
 
 4. Open **http://localhost:3000** in your browser.
 
+**Shortcut:** with MySQL started, double-click `backend/reset_database.bat` once (creates the database), then
+double-click `backend/start.bat` (installs the libraries, starts the server and opens the browser).
+
 To stop the server, click in the terminal and press **Ctrl + C**.
 
 ### Demo accounts

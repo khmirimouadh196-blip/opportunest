@@ -1,0 +1,37 @@
+---
+title: Sequence diagram – Log in (with account status check)
+---
+sequenceDiagram
+    autonumber
+    actor U as User (Student / Club Member / Admin)
+    participant P as LoginPage (index.html)
+    participant C as AuthController
+    participant S as AuthService
+    participant R as UserRepository
+    participant D as Database
+    U->>P: enter email and password
+    P->>C: POST /api/auth/login {email, password}
+    C->>S: login(email, password)
+    S->>R: find_by_email(email)
+    R->>D: SELECT * FROM users WHERE email = %s
+    D-->>R: row
+    R-->>S: user (with passwordHash, accountStatus)
+    alt unknown email or wrong password
+        S-->>C: AppError 401 "Invalid email or password"
+        C-->>P: 401
+        P-->>U: show error
+    else accountStatus = PENDING_VERIFICATION (club not verified yet)
+        S-->>C: AppError 403 "waiting for verification"
+        C-->>P: 403
+        P-->>U: show message
+    else accountStatus = BLOCKED
+        S-->>C: AppError 403 "account blocked"
+        C-->>P: 403
+        P-->>U: show message
+    else ACTIVE
+        S->>S: check_password() + jwt_util.sign({id, role})
+        S-->>C: {token, user}
+        C-->>P: 200 OK {token, user}
+        P->>P: Auth.save(token, user)
+        P-->>U: open the home page of the role (opportunities / my listings / administration)
+    end

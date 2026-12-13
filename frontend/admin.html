@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpportuNest – Administration</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Administration</h1>
+    <p class="muted">Review listings, verify club accounts and handle reported listings.</p>
+    <div id="message"></div>                            <!-- messages -->
+
+    <section style="margin-bottom:28px">                <!-- Review listing: Validate listing / Reject listing -->
+      <h2>Listings waiting for review</h2>
+      <div id="pending"></div>
+    </section>
+
+    <section style="margin-bottom:28px">                <!-- Verify club account -->
+      <h2>Club account requests</h2>
+      <div id="clubs"></div>
+    </section>
+
+    <section>                                           <!-- Handle reported listings (extends Review listing) -->
+      <h2>Reported listings</h2>
+      <div id="reports"></div>
+    </section>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const user = Auth.require('ADMIN');                 // admins only
+    renderNavbar('admin.html');                         // draws the top bar
+    const message = document.getElementById('message');
+
+    function pendingCard(o) {                           // one listing to review
+      return `<div class="card">
+        <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span><span class="status PENDING">Pending</span></div>
+        <h3 style="margin:8px 0 2px">${escapeHtml(o.title)}</h3>
+        <div class="muted">${escapeHtml(o.organization)} · deadline ${formatDate(o.deadline)}</div>
+        <div class="muted" style="font-size:.85rem">by ${escapeHtml(o.owner_name || '—')}${o.owner_club ? ' (' + escapeHtml(o.owner_club) + ')' : ''}</div>
+        <p style="font-size:.9rem">${escapeHtml(o.description || '')}</p>
+        <input id="comment-${o.id}" maxlength="500" placeholder="Comment (required to reject)">
+        <div class="actions">
+          <button class="btn small green" data-validate="${o.id}">Validate</button>
+          <button class="btn small red" data-reject="${o.id}">Reject</button>
+        </div></div>`;
+    }
+
+    function clubCard(c) {                              // one club account request
+      return `<div class="card">
+        <div class="opp-top"><b>${escapeHtml(c.club_name || '—')}</b><span class="status PENDING_VERIFICATION">Pending verification</span></div>
+        <div style="margin-top:6px">${escapeHtml(c.full_name)} · <span class="muted">${escapeHtml(c.email)}</span></div>
+        <div class="muted" style="font-size:.85rem">requested on ${formatDate(c.created_at)}</div>
+        ${c.proof_document ? `<a href="${escapeHtml(c.proof_document)}" target="_blank" rel="noopener">Proof document ↗</a>` : '<div class="muted">No proof document</div>'}
+        <div class="actions"><button class="btn small green" data-verify="${c.id}">Verify club account</button></div></div>`;
+    }
+
+    function reportCard(r) {                            // one open report
+      return `<div class="card">
+        <div class="opp-top"><b>${escapeHtml(r.title)}</b><span class="status ${r.listing_status}">${LISTING_LABEL[r.listing_status]}</span></div>
+        <div class="muted">${escapeHtml(r.organization)}</div>
+        <p style="font-size:.9rem">“${escapeHtml(r.reason)}”<br><span class="muted">reported by ${escapeHtml(r.reporter_name || '—')} on ${formatDate(r.created_at)}</span></p>
+        <input id="rcomment-${r.id}" maxlength="500" placeholder="Comment for the owner (required to reject)">
+        <div class="actions">
+          <button class="btn small secondary" data-dismiss="${r.id}">Keep listing</button>
+          <button class="btn small red" data-rejectlisting="${r.id}">Reject listing</button>
+        </div></div>`;
+    }
+
+    function fill(id, list, render, empty) {            // draws a list of cards, or an empty message
+      document.getElementById(id).innerHTML = list.length ? `<div class="grid">${list.map(render).join('')}</div>` : `<div class="empty">${empty}</div>`;
+    }
+
+    async function load() {
+      try {
+        const [pending, clubs, reports] = await Promise.all([
+          api('GET', '/opportunities/pending'), api('GET', '/admin/club-requests'), api('GET', '/admin/reports')]); // 3 requests at the same time
+        fill('pending', pending, pendingCard, 'Nothing to review. 🎉');
+        fill('clubs', clubs, clubCard, 'No club account requests.');
+        fill('reports', reports, reportCard, 'No reported listings.');
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    }
+
+    document.querySelector('main').addEventListener('click', async (e) => { // one click handler for all buttons
+      const b = e.target.closest('button');
+      if (!b) return;
+      try {
+        if (b.dataset.validate) {                       // Validate listing → the owner is notified
+          await api('POST', `/opportunities/${b.dataset.validate}/validate`, { comment: document.getElementById(`comment-${b.dataset.validate}`).value });
+          showMessage(message, 'Listing validated: students can see it now.', 'success');
+        } else if (b.dataset.reject) {                  // Reject listing → back to the owner with the comment
+          await api('POST', `/opportunities/${b.dataset.reject}/reject`, { comment: document.getElementById(`comment-${b.dataset.reject}`).value });
+          showMessage(message, 'Listing rejected: the club member was notified.', 'success');
+        } else if (b.dataset.verify) {                  // Verify club account
+          await api('POST', `/admin/club-requests/${b.dataset.verify}/verify`);
+          showMessage(message, 'Club account verified: the club member can log in now.', 'success');
+        } else if (b.dataset.dismiss || b.dataset.rejectlisting) { // Handle reported listings
+          const id = b.dataset.dismiss || b.dataset.rejectlisting;
+          await api('POST', `/admin/reports/${id}/handle`, {
+            action: b.dataset.dismiss ? 'DISMISS' : 'REJECT_LISTING',
+            comment: document.getElementById(`rcomment-${id}`).value,
+          });
+          showMessage(message, b.dataset.dismiss ? 'Report closed: the listing stays online.' : 'Listing rejected and report closed.', 'success');
+        } else return;
+        load();                                         // redraws the 3 sections
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    });
+
+    if (user) load();                                   // start
+  </script>
+</body>
+</html>

@@ -1,109 +1,120 @@
-/* OpportuNest – simple, responsive styles */
+/* style.css – all the styles of OpportuNest (simple and responsive) */
+
+/* ---------- Colors and sizes used everywhere (CSS variables) ---------- */
 :root {
-  --navy: #1f3b70;
-  --blue: #2f6fd1;
-  --light: #eef4fb;
-  --text: #1d2433;
-  --muted: #6b7385;
-  --border: #dde3ec;
-  --green: #1f8a4c;
-  --red: #c0392b;
-  --orange: #d68400;
-  --radius: 10px;
+  --navy: #1f3b70;    /* main dark blue (navbar, titles) */
+  --blue: #2f6fd1;    /* buttons and links */
+  --light: #eef4fb;   /* very light blue backgrounds */
+  --text: #1d2433;    /* normal text color */
+  --muted: #6b7385;   /* grey text for less important info */
+  --border: #dde3ec;  /* light grey borders */
+  --green: #1f8a4c;   /* success */
+  --red: #c0392b;     /* errors, deadlines soon */
+  --orange: #d68400;  /* pending / interview */
+  --radius: 10px;     /* rounded corners */
 }
-* { box-sizing: border-box; }
-body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--text); background: #f6f8fc; }
-a { color: var(--blue); }
-h1 { font-size: 1.6rem; margin: 0 0 .3rem; color: var(--navy); }
-h2 { font-size: 1.2rem; color: var(--navy); }
-.muted { color: var(--muted); }
-.container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+* { box-sizing: border-box; }                                         /* width includes padding and border (easier layouts) */
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--text); background: #f6f8fc; } /* page font and background */
+a { color: var(--blue); }                                             /* link color */
+h1 { font-size: 1.6rem; margin: 0 0 .3rem; color: var(--navy); }      /* page titles */
+h2 { font-size: 1.2rem; color: var(--navy); }                         /* section titles */
+.muted { color: var(--muted); }                                       /* grey text */
+.container { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; } /* centred page content, max 1100px wide */
 
-/* navbar */
-.nav { background: var(--navy); color: #fff; }
-.nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 18px; height: 60px; }
-.brand { font-weight: 700; font-size: 1.25rem; color: #fff; text-decoration: none; margin-right: 12px; }
-.brand span { color: #8fc1ff; }
-.nav-links { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
-.nav-links a { color: #d7e3f7; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: .95rem; }
-.nav-links a.active, .nav-links a:hover { background: rgba(255,255,255,.14); color: #fff; }
-.nav-user { display: flex; align-items: center; gap: 12px; font-size: .9rem; }
-.role-badge { background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 20px; font-size: .75rem; }
+/* ---------- Navigation bar ---------- */
+.nav { background: var(--navy); color: #fff; }                        /* dark blue bar */
+.nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 18px; height: 60px; } /* items in one row */
+.brand { font-weight: 700; font-size: 1.25rem; color: #fff; text-decoration: none; margin-right: 12px; } /* the "OpportuNest" logo text */
+.brand span { color: #8fc1ff; }                                       /* "Nest" in light blue */
+.nav-links { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }    /* the links take the free space */
+.nav-links a { color: #d7e3f7; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: .95rem; } /* one link */
+.nav-links a.active, .nav-links a:hover { background: rgba(255,255,255,.14); color: #fff; } /* current page or mouse over */
+.nav-user { display: flex; align-items: center; gap: 12px; font-size: .9rem; } /* bell, name, role, logout */
+.role-badge { background: rgba(255,255,255,.18); padding: 3px 8px; border-radius: 20px; font-size: .75rem; } /* the small role pill */
 
-/* notification bell */
-.bell { position: relative; background: none; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; padding: 6px; }
-.bell .count { position: absolute; top: 0; right: -2px; background: var(--red); color: #fff; border-radius: 10px; font-size: .7rem; padding: 1px 6px; }
+/* ---------- Notification bell ---------- */
+.bell { position: relative; background: none; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; padding: 6px; } /* the bell button */
+.bell .count { position: absolute; top: 0; right: -2px; background: var(--red); color: #fff; border-radius: 10px; font-size: .7rem; padding: 1px 6px; } /* red unread counter */
 .bell-panel { position: absolute; right: 16px; top: 56px; width: 340px; background: #fff; color: var(--text); border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 20; max-height: 420px; overflow-y: auto; }
-.bell-panel h3 { margin: 0; padding: 12px 14px; font-size: 1rem; border-bottom: 1px solid var(--border); }
-.bell-item { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .9rem; }
-.bell-item.unread { background: var(--light); }
-.bell-item small { color: var(--muted); display: block; margin-top: 3px; }
-.hidden { display: none !important; }
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 20; max-height: 420px; overflow-y: auto; } /* the dropdown list under the bell */
+.bell-panel h3 { margin: 0; padding: 12px 14px; font-size: 1rem; border-bottom: 1px solid var(--border); } /* "Notifications" title */
+.bell-item { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .9rem; } /* one notification */
+.bell-item.unread { background: var(--light); }                       /* unread ones are highlighted */
+.bell-item small { color: var(--muted); display: block; margin-top: 3px; } /* the date */
+.hidden { display: none !important; }                                 /* used by JavaScript to hide elements */
 
-/* cards, forms, buttons */
-.card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
-.filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin: 18px 0; }
-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: #3a4357; }
-input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; }
-textarea { min-height: 80px; resize: vertical; }
-input:focus, select:focus, textarea:focus { outline: 2px solid #b9d3fb; border-color: var(--blue); }
-.form-row { margin-bottom: 12px; }
-.two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* ---------- Cards, forms and buttons ---------- */
+.card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; } /* white box */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; } /* as many 320px columns as fit */
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin: 18px 0; } /* filters in one row */
+label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; color: #3a4357; } /* field labels */
+input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; } /* form fields */
+textarea { min-height: 80px; resize: vertical; }                      /* description box */
+input:focus, select:focus, textarea:focus { outline: 2px solid #b9d3fb; border-color: var(--blue); } /* field being typed in */
+.form-row { margin-bottom: 12px; }                                    /* space between fields */
+.two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } /* two fields side by side */
 .btn { display: inline-block; border: 0; border-radius: 8px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer;
-  background: var(--blue); color: #fff; text-decoration: none; font-size: .9rem; }
-.btn:hover { filter: brightness(1.08); }
-.btn.secondary { background: var(--light); color: var(--navy); }
-.btn.green { background: var(--green); }
-.btn.red { background: var(--red); }
-.btn.small { padding: 6px 10px; font-size: .82rem; }
-.btn:disabled { opacity: .6; cursor: default; }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  background: var(--blue); color: #fff; text-decoration: none; font-size: .9rem; } /* normal blue button */
+.btn:hover { filter: brightness(1.08); }                              /* a bit lighter under the mouse */
+.btn.secondary { background: var(--light); color: var(--navy); }     /* light button */
+.btn.green { background: var(--green); }                              /* green button (done / validate) */
+.btn.red { background: var(--red); }                                  /* red button (delete / remove / reject) */
+.btn.small { padding: 6px 10px; font-size: .82rem; }                  /* smaller button */
+.btn:disabled { opacity: .6; cursor: default; }                       /* disabled button */
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; } /* a row of buttons */
 
-/* opportunity card */
-.opp-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.opp h3 { margin: 6px 0 2px; font-size: 1.05rem; }
-.type { font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; letter-spacing: .3px; }
-.type.INTERNSHIP { background: #e3f0ff; color: #1d5bb8; }
-.type.HACKATHON { background: #fff0dc; color: #a35d00; }
-.type.SCHOLARSHIP { background: #e3f6ea; color: #1f7a45; }
-.meta { font-size: .85rem; color: var(--muted); margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.deadline-soon { color: var(--red); font-weight: 600; }
-.details { font-size: .9rem; margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; }
+/* ---------- Opportunity card ---------- */
+.opp-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } /* type on the left, days left on the right */
+.opp h3 { margin: 6px 0 2px; font-size: 1.05rem; }                    /* card title */
+.type { font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; letter-spacing: .3px; } /* type pill */
+.type.INTERNSHIP { background: #e3f0ff; color: #1d5bb8; }             /* internship = blue */
+.type.HACKATHON { background: #fff0dc; color: #a35d00; }              /* hackathon = orange */
+.type.SCHOLARSHIP { background: #e3f6ea; color: #1f7a45; }            /* scholarship = green */
+.meta { font-size: .85rem; color: var(--muted); margin: 8px 0; display: flex; flex-wrap: wrap; gap: 4px 14px; } /* place, field, deadline */
+.deadline-soon { color: var(--red); font-weight: 600; }               /* 7 days or less = red */
+.details { font-size: .9rem; margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; } /* the hidden details part */
 
-/* status pills and tables */
-.status { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: #eceff4; }
-.status.VALIDATED, .status.ACCEPTED { background: #e3f6ea; color: var(--green); }
-.status.PENDING, .status.INTERVIEW { background: #fff0dc; color: var(--orange); }
-.status.REJECTED { background: #fdeaea; color: var(--red); }
-.status.APPLIED { background: #e3f0ff; color: #1d5bb8; }
-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: .9rem; vertical-align: middle; }
-th { background: var(--light); color: var(--navy); font-size: .8rem; text-transform: uppercase; letter-spacing: .3px; }
+/* ---------- Status pills and tables ---------- */
+.status { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; background: #eceff4; } /* default grey pill */
+.status.VALIDATED, .status.ACCEPTED { background: #e3f6ea; color: var(--green); } /* good statuses = green */
+.status.PENDING, .status.INTERVIEW { background: #fff0dc; color: var(--orange); } /* waiting statuses = orange */
+.status.REJECTED { background: #fdeaea; color: var(--red); }          /* rejected = red */
+.status.APPLIED { background: #e3f0ff; color: #1d5bb8; }              /* applied = blue */
+.status.CLOSED, .status.WITHDRAWN { background: #eceff4; color: #555; } /* finished = grey */
+.status.PENDING_VERIFICATION { background: #fff0dc; color: var(--orange); }
+.note-list { margin: 6px 0; padding-left: 18px; font-size: .88rem; }     /* notes of an application */
+.note-list small { color: var(--muted); margin-left: 6px; }
+.review-comment { background: #fdeaea; color: var(--red); padding: 8px 10px; border-radius: 8px; font-size: .88rem; margin-top: 8px; } /* why a listing was rejected */
+.panel { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); } /* applicants / apply form inside a card */
+.inline { display: flex; gap: 8px; align-items: center; }                /* fields side by side */
+.inline input, .inline select { width: auto; flex: 1; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; } /* full-width table */
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: .9rem; vertical-align: middle; } /* cells */
+th { background: var(--light); color: var(--navy); font-size: .8rem; text-transform: uppercase; letter-spacing: .3px; } /* header cells */
 
-/* messages */
-.message { padding: 10px 14px; border-radius: 8px; margin: 12px 0; font-size: .9rem; }
-.message.error { background: #fdeaea; color: var(--red); }
-.message.success { background: #e3f6ea; color: var(--green); }
-.empty { text-align: center; color: var(--muted); padding: 40px; background: #fff; border-radius: var(--radius); border: 1px dashed var(--border); }
+/* ---------- Messages ---------- */
+.message { padding: 10px 14px; border-radius: 8px; margin: 12px 0; font-size: .9rem; } /* message box */
+.message.error { background: #fdeaea; color: var(--red); }            /* red error */
+.message.success { background: #e3f6ea; color: var(--green); }        /* green success */
+.empty { text-align: center; color: var(--muted); padding: 40px; background: #fff; border-radius: var(--radius); border: 1px dashed var(--border); } /* "nothing here" box */
 
-/* login page */
-.auth-page { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
-.auth-hero { background: linear-gradient(160deg, var(--navy), #2f5fa8); color: #fff; padding: 60px; display: flex; flex-direction: column; justify-content: center; }
-.auth-hero h1 { color: #fff; font-size: 2.4rem; }
-.auth-hero p { font-size: 1.1rem; line-height: 1.6; color: #d7e3f7; max-width: 440px; }
-.auth-box { display: flex; align-items: center; justify-content: center; padding: 30px; }
-.auth-box .card { width: 100%; max-width: 420px; }
-.tabs { display: flex; gap: 6px; margin-bottom: 16px; }
-.tabs button { flex: 1; padding: 10px; border: 0; border-radius: 8px; background: var(--light); font: inherit; font-weight: 600; cursor: pointer; color: var(--navy); }
-.tabs button.active { background: var(--navy); color: #fff; }
-.demo { font-size: .82rem; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+/* ---------- Login page ---------- */
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; } /* two halves, full height */
+.auth-hero { background: linear-gradient(160deg, var(--navy), #2f5fa8); color: #fff; padding: 60px; display: flex; flex-direction: column; justify-content: center; } /* blue left half */
+.auth-hero h1 { color: #fff; font-size: 2.4rem; }                     /* big white title */
+.auth-hero p { font-size: 1.1rem; line-height: 1.6; color: #d7e3f7; max-width: 440px; } /* presentation text */
+.auth-box { display: flex; align-items: center; justify-content: center; padding: 30px; } /* right half, form centred */
+.auth-box .card { width: 100%; max-width: 420px; }                    /* the form card */
+.tabs { display: flex; gap: 6px; margin-bottom: 16px; }               /* the two tabs */
+.tabs button { flex: 1; padding: 10px; border: 0; border-radius: 8px; background: var(--light); font: inherit; font-weight: 600; cursor: pointer; color: var(--navy); } /* a tab */
+.tabs button.active { background: var(--navy); color: #fff; }        /* the selected tab */
+.demo { font-size: .82rem; color: var(--muted); margin-top: 14px; line-height: 1.6; } /* demo accounts text */
 
-@media (max-width: 820px) {
-  .filters { grid-template-columns: 1fr 1fr; }
-  .auth-page { grid-template-columns: 1fr; }
-  .auth-hero { padding: 30px; }
-  .two-cols { grid-template-columns: 1fr; }
-  .nav-inner { height: auto; flex-wrap: wrap; padding: 10px 16px; }
+/* ---------- Small screens (phones, tablets) ---------- */
+@media (max-width: 820px) {                                           /* applies only when the screen is 820px wide or less */
+  .filters { grid-template-columns: 1fr 1fr; }                        /* filters on 2 columns */
+  .auth-page { grid-template-columns: 1fr; }                          /* login page: one column */
+  .auth-hero { padding: 30px; }                                       /* less padding */
+  .two-cols { grid-template-columns: 1fr; }                           /* fields one under the other */
+  .nav-inner { height: auto; flex-wrap: wrap; padding: 10px 16px; }   /* navbar items can wrap */
 }

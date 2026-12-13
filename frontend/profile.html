@@ -7,55 +7,106 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main class="container" style="max-width:620px">
+  <main class="container" style="max-width:620px">     <!-- a narrower page for a small form -->
     <h1>My profile</h1>
-    <div id="message"></div>
-    <form class="card" id="form">
-      <div class="form-row"><label>Email</label><input id="email" disabled></div>
+    <div id="message"></div>                            <!-- messages -->
+    <form class="card" id="form">                       <!-- Manage profile -->
+      <div class="form-row"><label>Email</label><input id="email" disabled></div> <!-- the email cannot be changed -->
       <div class="form-row"><label for="fullName">Full name</label><input id="fullName" required></div>
-      <div class="two-cols">
-        <div class="form-row"><label for="field">Field of study</label><input id="field"></div>
-        <div class="form-row"><label for="level">Level</label><input id="level"></div>
+      <div id="studentFields" class="hidden">           <!-- Student only -->
+        <div class="two-cols">
+          <div class="form-row"><label for="field">Field of study</label><input id="field"></div>
+          <div class="form-row"><label for="level">Level</label><input id="level"></div>
+        </div>
+        <div class="form-row"><label for="interests">Interests (up to 5, separated by commas)</label><input id="interests" placeholder="web, AI, robotics"></div>
+        <p id="completeness" class="muted" style="font-size:.88rem"></p>
       </div>
-      <div class="form-row"><label for="interests">Interests</label><input id="interests" placeholder="web, AI, robotics"></div>
+      <div id="clubFields" class="hidden">              <!-- Club member and Admin only -->
+        <div class="form-row"><label for="clubName">Club name</label><input id="clubName"></div>
+        <p class="muted" style="font-size:.88rem" id="clubStatus"></p>
+      </div>
       <button class="btn" type="submit">Save profile</button>
     </form>
+
+    <section class="card hidden" id="cvCard" style="margin-top:18px"> <!-- Upload CV (extends Manage profile) -->
+      <h2 style="margin-top:0">My CV</h2>
+      <p class="muted" id="cvInfo"></p>
+      <div class="inline">
+        <input id="cvFile" type="file" accept=".pdf,.doc,.docx">
+        <button class="btn small" id="uploadCv" type="button">Upload</button>
+        <button class="btn small secondary hidden" id="downloadCv" type="button">Download</button>
+      </div>
+      <p class="muted" style="font-size:.82rem">PDF or Word, 2 MB maximum. A new upload replaces the old CV. Club members see it when you apply.</p>
+    </section>
   </main>
 
   <script src="js/auth.js"></script>
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
   <script>
-    const user = Auth.require();
-    renderNavbar('profile.html');
+    const user = Auth.require();                        // any logged-in user
+    renderNavbar('profile.html');                       // draws the top bar
     const message = document.getElementById('message');
+    const isStudent = user && user.role === 'STUDENT';
 
-    async function load() {
-      const p = await api('GET', '/users/me');
+    function show(p) {                                  // fills the page with the profile
       document.getElementById('email').value = p.email;
       document.getElementById('fullName').value = p.full_name;
-      document.getElementById('field').value = p.field || '';
-      document.getElementById('level').value = p.level || '';
-      document.getElementById('interests').value = p.interests || '';
+      document.getElementById('studentFields').classList.toggle('hidden', !isStudent);
+      document.getElementById('clubFields').classList.toggle('hidden', isStudent);
+      document.getElementById('cvCard').classList.toggle('hidden', !isStudent);
+      if (isStudent) {
+        document.getElementById('field').value = p.field || '';     // '' when empty in the database
+        document.getElementById('level').value = p.level || '';
+        document.getElementById('interests').value = p.interests || '';
+        document.getElementById('completeness').innerHTML = p.is_profile_complete
+          ? '✔ Your profile is complete: you can apply to opportunities.'
+          : '<span class="deadline-soon">Your profile is not complete: fill in your field and level to apply.</span>';
+        document.getElementById('cvInfo').textContent = p.cv
+          ? `Current CV: ${p.cv.fileName} (uploaded ${formatDate(p.cv.uploadedAt)})` : 'No CV uploaded yet.';
+        document.getElementById('downloadCv').classList.toggle('hidden', !p.cv);
+      } else {
+        document.getElementById('clubName').value = p.club_name || '';
+        document.getElementById('clubStatus').textContent = p.verified_at
+          ? `Club account verified on ${formatDate(p.verified_at)}.` : (p.role === 'ADMIN' ? 'Admin account.' : '');
+      }
     }
 
-    document.getElementById('form').onsubmit = async (e) => {
-      e.preventDefault();
+    async function load() { show(await api('GET', '/users/me')); } // GET /api/users/me
+
+    document.getElementById('form').onsubmit = async (e) => { // when "Save profile" is clicked
+      e.preventDefault();                               // stops the page reload
       try {
-        const p = await api('PUT', '/users/me', {
+        const p = await api('PUT', '/users/me', {       // sends the new values
           fullName: document.getElementById('fullName').value,
           field: document.getElementById('field').value,
           level: document.getElementById('level').value,
           interests: document.getElementById('interests').value,
+          clubName: document.getElementById('clubName').value,
         });
-        Auth.save({ token: Auth.token(), user: { ...Auth.user(), fullName: p.full_name } });
-        showMessage(message, 'Profile saved.', 'success');
+        Auth.save({ token: Auth.token(), user: { ...Auth.user(), fullName: p.full_name } }); // updates the name shown in the top bar
+        show(p);
+        showMessage(message, 'Profile saved.', 'success'); // green message
       } catch (err) {
         showMessage(message, err.message);
       }
     };
 
-    if (user) load().catch((err) => showMessage(message, err.message));
+    document.getElementById('uploadCv').onclick = async () => { // Upload CV
+      const file = document.getElementById('cvFile').files[0];
+      if (!file) return showMessage(message, 'Choose a file first.');
+      try {
+        await api('POST', '/users/me/cv', { fileName: file.name, content: await readFileAsBase64(file) });
+        document.getElementById('cvFile').value = '';
+        showMessage(message, 'CV uploaded.', 'success');
+        load();
+      } catch (err) {
+        showMessage(message, err.message);
+      }
+    };
+    document.getElementById('downloadCv').onclick = () => apiDownload('/users/me/cv').catch((err) => showMessage(message, err.message));
+
+    if (user) load().catch((err) => showMessage(message, err.message)); // start
   </script>
 </body>
 </html>

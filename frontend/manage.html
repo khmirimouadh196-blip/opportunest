@@ -3,22 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpportuNest – Manage listings</title>
+  <title>OpportuNest – My listings</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main class="container">
-    <h1>Manage listings</h1>
-    <p class="muted" id="intro"></p>
-    <div id="message"></div>
+    <h1>My listings</h1>
+    <p class="muted" id="intro"></p>                    <!-- a sentence that depends on the role -->
+    <div id="message"></div>                            <!-- messages -->
 
-    <section id="pendingSection" class="hidden" style="margin-bottom:28px">
-      <h2>Waiting for validation</h2>
-      <div id="pending"></div>
-    </section>
-
-    <div class="two-cols" style="align-items:start">
-      <section class="card">
+    <div>                                               <!-- the form on top, my listings below (full width for the applicants table) -->
+      <section class="card" style="max-width:760px">
         <h2 id="formTitle" style="margin-top:0">Add a listing</h2>
         <form id="form">
           <div class="form-row"><label for="f-type">Type</label>
@@ -36,30 +31,30 @@
           </div>
           <div class="form-row"><label for="f-description">Description</label><textarea id="f-description"></textarea></div>
 
-          <!-- Fields that depend on the type (each type is built by its own factory) -->
-          <div class="two-cols type-fields" data-for="INTERNSHIP">
+          <!-- Fields that depend on the type (each type is built by its own factory on the server) -->
+          <div class="two-cols type-fields" data-for="INTERNSHIP">               <!-- internship fields -->
             <div class="form-row"><label for="f-duration_months">Duration (months)</label><input id="f-duration_months" type="number" min="1" max="12"></div>
             <div class="form-row"><label for="f-paid">Paid?</label><select id="f-paid"><option value="true">Yes</option><option value="false">No</option></select></div>
           </div>
-          <div class="two-cols type-fields hidden" data-for="HACKATHON">
+          <div class="two-cols type-fields hidden" data-for="HACKATHON">         <!-- hackathon fields -->
             <div class="form-row"><label for="f-event_date">Event date</label><input id="f-event_date" type="date"></div>
             <div class="form-row"><label for="f-max_team_size">Max team size</label><input id="f-max_team_size" type="number" min="1"></div>
           </div>
-          <div class="two-cols type-fields hidden" data-for="SCHOLARSHIP">
+          <div class="two-cols type-fields hidden" data-for="SCHOLARSHIP">       <!-- scholarship fields -->
             <div class="form-row"><label for="f-country">Country</label><input id="f-country"></div>
             <div class="form-row"><label for="f-amount">Amount (TND)</label><input id="f-amount" type="number" min="0"></div>
           </div>
 
           <div class="actions">
             <button class="btn" type="submit" id="submitButton">Publish</button>
-            <button class="btn secondary hidden" type="button" id="cancelEdit">Cancel</button>
+            <button class="btn secondary hidden" type="button" id="cancelEdit">Cancel</button> <!-- shown only while editing -->
           </div>
         </form>
       </section>
 
-      <section>
-        <h2 style="margin-top:0">My listings</h2>
-        <div id="mine"></div>
+      <section style="margin-top:24px">
+        <h2>My listings</h2>
+        <div id="mine"></div>                           <!-- the listings created by this user -->
       </section>
     </div>
   </main>
@@ -68,118 +63,145 @@
   <script src="js/api.js"></script>
   <script src="js/layout.js"></script>
   <script>
-    const user = Auth.require('CLUB_MEMBER', 'ADMIN');
-    renderNavbar('manage.html');
+    const user = Auth.require('CLUB_MEMBER', 'ADMIN'); // club members and admins only (Admin inherits Club Member)
+    renderNavbar('manage.html');                        // draws the top bar
     const message = document.getElementById('message');
-    const isAdmin = user && user.role === 'ADMIN';
     const FIELDS = ['title', 'organization', 'field', 'location', 'deadline', 'link', 'description',
-                    'duration_months', 'paid', 'event_date', 'max_team_size', 'country', 'amount'];
-    let editingId = null;
-    let myListings = [];
+                    'duration_months', 'paid', 'event_date', 'max_team_size', 'country', 'amount']; // every form field (input id = "f-" + name)
+    let editingId = null;                               // id of the listing being edited, or null when adding
+    let myListings = [];                                // the user's listings, kept to fill the form when editing
 
-    document.getElementById('intro').textContent = isAdmin
-      ? 'As admin, your listings are published directly, and you validate the listings of club members.'
-      : 'Your listings are visible to students after an admin validates them.';
+    document.getElementById('intro').textContent =      // the sentence under the title
+      'A new listing stays Pending (hidden) until an admin validates it. A rejected listing can be edited and resubmitted.';
 
-    // Show only the fields of the selected type
-    const typeSelect = document.getElementById('f-type');
-    function updateTypeFields() {
-      document.querySelectorAll('.type-fields').forEach((el) => el.classList.toggle('hidden', el.dataset.for !== typeSelect.value));
+    const typeSelect = document.getElementById('f-type');    // the Type dropdown
+    function updateTypeFields() {                            // shows only the fields of the selected type
+      document.querySelectorAll('.type-fields').forEach((el) => el.classList.toggle('hidden', el.dataset.for !== typeSelect.value)); // hide every group except the matching one
     }
-    typeSelect.onchange = updateTypeFields;
+    typeSelect.onchange = updateTypeFields;                  // runs each time the type changes
 
-    function row(o, adminButtons) {
+    function row(o) {                                        // builds one listing card with the buttons its status allows
+      const buttons = [];
+      if (o.status !== 'CLOSED') buttons.push(`<button class="btn small secondary" data-edit="${o.id}">${o.status === 'REJECTED' ? 'Edit & resubmit' : 'Edit'}</button>`);
+      if (o.status === 'VALIDATED') buttons.push(`<button class="btn small secondary" data-close="${o.id}">Close</button>`);
+      if (o.status === 'VALIDATED' || o.status === 'CLOSED') buttons.push(`<button class="btn small" data-applicants="${o.id}">Applicants (${o.applicant_count})</button>`);
+      buttons.push(`<button class="btn small red" data-delete="${o.id}">Delete</button>`);
       return `<div class="card" style="margin-bottom:10px">
-        <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span><span class="status ${o.status}">${o.status}</span></div>
+        <div class="opp-top"><span class="type ${o.type}">${TYPE_LABEL[o.type]}</span><span class="status ${o.status}">${LISTING_LABEL[o.status]}</span></div>
         <h3 style="margin:8px 0 2px">${escapeHtml(o.title)}</h3>
-        <div class="muted">${escapeHtml(o.organization)} · deadline ${formatDate(o.deadline)}</div>
-        <div class="actions">${adminButtons
-          ? `<button class="btn small green" data-validate="${o.id}">Validate</button><button class="btn small red" data-reject="${o.id}">Reject</button>`
-          : `<button class="btn small secondary" data-edit="${o.id}">Edit</button><button class="btn small red" data-delete="${o.id}">Delete</button>`}
-        </div></div>`;
+        <div class="muted">${escapeHtml(o.organization)} · deadline ${formatDate(o.deadline)}${o.is_expired ? ' (expired)' : ''}</div>
+        ${o.status === 'REJECTED' && o.last_review_comment ? `<div class="review-comment">Admin: ${escapeHtml(o.last_review_comment)}</div>` : ''}
+        <div class="actions">${buttons.join('')}</div>
+        <div class="panel hidden" id="applicants-${o.id}"></div>
+        </div>`;                                             // type, status, title, organization, deadline, rejection comment, buttons, applicants
     }
 
-    async function load() {
+    function applicantsHtml(list) {                          // View applicants: one row per applicant
+      if (!list.length) return '<div class="muted">No applicants yet.</div>';
+      return `<table><thead><tr><th>Student</th><th>Message</th><th>CV</th><th>Status</th></tr></thead><tbody>${list.map((a) => `
+        <tr>
+          <td><b>${escapeHtml(a.full_name)}</b><br><span class="muted">${escapeHtml(a.field || '')} · ${escapeHtml(a.level || '')}</span><br>
+              <span class="muted" style="font-size:.8rem">${escapeHtml(a.email)}</span></td>
+          <td style="max-width:200px">${a.message ? escapeHtml(a.message) : '<span class="muted">—</span>'}</td>
+          <td>${a.cv_file_name ? `<button class="btn small secondary" data-cv="${a.id}">View CV</button>` : '<span class="muted">none</span>'}</td>
+          <td>${a.status === 'WITHDRAWN' ? `<span class="status WITHDRAWN">Withdrawn</span>` : `
+              <div class="inline"><select id="status-${a.id}">${['APPLIED', 'INTERVIEW', 'ACCEPTED', 'REJECTED']
+                .map((st) => `<option value="${st}" ${st === a.status ? 'selected' : ''}>${STATUS_LABEL[st]}</option>`).join('')}</select>
+              <button class="btn small" data-status="${a.id}">Update</button></div>`}</td>
+        </tr>`).join('')}</tbody></table>`;
+    }
+
+    async function load() {                                  // loads my listings
       try {
-        myListings = await api('GET', '/opportunities/mine');
+        myListings = await api('GET', '/opportunities/mine'); // GET /api/opportunities/mine
         document.getElementById('mine').innerHTML = myListings.length
-          ? myListings.map((o) => row(o, false)).join('') : '<div class="empty">No listings yet.</div>';
-        if (isAdmin) {
-          const pending = await api('GET', '/opportunities/pending');
-          document.getElementById('pendingSection').classList.remove('hidden');
-          document.getElementById('pending').innerHTML = pending.length
-            ? `<div class="grid">${pending.map((o) => row(o, true)).join('')}</div>`
-            : '<div class="empty">Nothing to validate. 🎉</div>';
-        }
+          ? myListings.map(row).join('') : '<div class="empty">No listings yet.</div>';
       } catch (err) {
         showMessage(message, err.message);
       }
     }
 
-    function resetForm() {
+    async function showApplicants(id, keepOpen) {            // opens (or closes) the applicants panel of one listing
+      const panel = document.getElementById(`applicants-${id}`);
+      if (!keepOpen && !panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
+      panel.innerHTML = applicantsHtml(await api('GET', `/opportunities/${id}/applicants`));
+      panel.classList.remove('hidden');
+    }
+
+    function resetForm() {                                   // back to "Add a listing" mode
       editingId = null;
-      document.getElementById('form').reset();
+      document.getElementById('form').reset();               // empties every field
       document.getElementById('formTitle').textContent = 'Add a listing';
       document.getElementById('submitButton').textContent = 'Publish';
       document.getElementById('cancelEdit').classList.add('hidden');
       updateTypeFields();
     }
-    document.getElementById('cancelEdit').onclick = resetForm;
+    document.getElementById('cancelEdit').onclick = resetForm; // "Cancel" stops editing
 
-    document.getElementById('form').onsubmit = async (e) => {
-      e.preventDefault();
-      const data = { type: typeSelect.value };
-      FIELDS.forEach((f) => { data[f] = document.getElementById(`f-${f}`).value; });
+    document.getElementById('form').onsubmit = async (e) => { // "Publish" or "Save changes"
+      e.preventDefault();                                    // stops the page reload
+      const data = { type: typeSelect.value };               // starts with the type...
+      FIELDS.forEach((f) => { data[f] = document.getElementById(`f-${f}`).value; }); // ...then reads every field
       try {
-        if (editingId) {
-          await api('PUT', `/opportunities/${editingId}`, data);
-          showMessage(message, 'Listing updated.', 'success');
-        } else {
-          const created = await api('POST', '/opportunities', data);
-          showMessage(message, created.status === 'PENDING' ? 'Listing submitted for validation.' : 'Listing published.', 'success');
+        if (editingId) {                                     // Edit listing (or Resubmit rejected listing)
+          const saved = await api('PUT', `/opportunities/${editingId}`, data);
+          showMessage(message, saved.status === 'PENDING' ? 'Listing saved and sent to the admin again.' : 'Listing updated.', 'success');
+        } else {                                             // Add listing (the server uses the Factory Method)
+          await api('POST', '/opportunities', data);
+          showMessage(message, 'Listing submitted: it is Pending until an admin validates it.', 'success');
         }
-        resetForm();
-        load();
+        resetForm();                                         // empties the form
+        load();                                              // redraws the list
       } catch (err) {
-        showMessage(message, err.message);
+        showMessage(message, err.message);                   // e.g. "Title is required"
       }
     };
 
-    document.querySelector('main').addEventListener('click', async (e) => {
-      const b = e.target.closest('button');
+    document.querySelector('main').addEventListener('click', async (e) => { // one click handler for all buttons of the page
+      const b = e.target.closest('button');                  // the clicked button
       if (!b) return;
       try {
-        if (b.dataset.edit) {
-          const o = myListings.find((x) => x.id === Number(b.dataset.edit));
-          editingId = o.id;
+        if (b.dataset.edit) {                                // "Edit": copy the listing into the form
+          const o = myListings.find((x) => x.id === Number(b.dataset.edit)); // finds the listing
+          editingId = o.id;                                  // remembers which one we edit
           typeSelect.value = o.type;
-          FIELDS.forEach((f) => {
-            let v = o[f] ?? '';
-            if (f === 'paid') v = o.paid ? 'true' : 'false';
-            if ((f === 'deadline' || f === 'event_date') && v) v = String(v).slice(0, 10);
+          FIELDS.forEach((f) => {                            // fills every field
+            let v = o[f] ?? '';                              // the value, or '' if empty
+            if (f === 'paid') v = o.paid ? 'true' : 'false'; // the dropdown expects 'true'/'false'
+            if ((f === 'deadline' || f === 'event_date') && v) v = String(v).slice(0, 10); // date inputs expect 'YYYY-MM-DD'
             document.getElementById(`f-${f}`).value = v;
           });
           updateTypeFields();
-          document.getElementById('formTitle').textContent = 'Edit listing';
-          document.getElementById('submitButton').textContent = 'Save changes';
+          document.getElementById('formTitle').textContent = o.status === 'REJECTED' ? 'Edit and resubmit listing' : 'Edit listing';
+          document.getElementById('submitButton').textContent = o.status === 'REJECTED' ? 'Resubmit' : 'Save changes';
           document.getElementById('cancelEdit').classList.remove('hidden');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (b.dataset.delete) {
-          if (!confirm('Delete this listing?')) return;
+          window.scrollTo({ top: 0, behavior: 'smooth' }); // scrolls up to the form
+        } else if (b.dataset.close) {                        // Close listing
+          if (!confirm('Close this listing? Students will not be able to apply any more.')) return;
+          await api('POST', `/opportunities/${b.dataset.close}/close`);
+          showMessage(message, 'Listing closed.', 'success');
+          load();
+        } else if (b.dataset.delete) {                       // Delete listing
+          if (!confirm('Delete this listing and its applications?')) return; // asks for confirmation first
           await api('DELETE', `/opportunities/${b.dataset.delete}`);
           load();
-        } else if (b.dataset.validate || b.dataset.reject) {
-          const id = b.dataset.validate || b.dataset.reject;
-          await api('PATCH', `/opportunities/${id}/status`, { status: b.dataset.validate ? 'VALIDATED' : 'REJECTED' });
-          showMessage(message, b.dataset.validate ? 'Listing validated: students can see it now.' : 'Listing rejected.', 'success');
-          load();
+        } else if (b.dataset.applicants) {                   // View applicants
+          await showApplicants(b.dataset.applicants, false);
+        } else if (b.dataset.cv) {                           // View applicant CV
+          await apiDownload(`/applications/${b.dataset.cv}/cv`);
+        } else if (b.dataset.status) {                       // Update application status → the student gets a notification + email
+          const id = b.dataset.status;
+          await api('PATCH', `/applications/${id}/status`, { status: document.getElementById(`status-${id}`).value });
+          showMessage(message, 'Status updated: the student was notified.', 'success');
+          const panel = b.closest('.panel');                 // redraw only this applicants panel
+          await showApplicants(panel.id.replace('applicants-', ''), true);
         }
       } catch (err) {
         showMessage(message, err.message);
       }
     });
 
-    if (user) { updateTypeFields(); load(); }
+    if (user) { updateTypeFields(); load(); }                // start
   </script>
 </body>
 </html>

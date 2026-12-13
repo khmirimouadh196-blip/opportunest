@@ -14,8 +14,9 @@
 <text x="60" y="141" font-size="19" font-weight="bold" font-style="normal" text-anchor="start" fill="#1f3a68">Logical view</text>
 <text x="60" y="188" font-size="13" font-weight="normal" font-style="italic" text-anchor="start" fill="#5a5a5a">What does the system do? (classes, objects, packages)</text>
 <text x="60" y="222" font-size="13" font-weight="bold" font-style="normal" text-anchor="start" fill="#1b1b1b">UML diagrams for OpportuNest:</text>
-<text x="70" y="248" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 2_class_diagram — Opportunity hierarchy, services, observers</text>
-<text x="70" y="270" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 9_package_diagram — backend packages and dependencies</text>
+<text x="70" y="248" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 2_class_diagram (v3) — User and Opportunity hierarchies,</text>
+<text x="70" y="270" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">        Application / Bookmark association classes, CV, Note</text>
+<text x="70" y="292" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 9_package_diagram — backend packages and dependencies</text>
 <text x="60" y="422" font-size="12.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#8a2b2b">Stakeholders: End users: students, club members, admins</text>
 <rect x="900" y="110" width="560" height="330" rx="8" fill="#f0f7ef" stroke="#1f3a68" stroke-width="1.6"/>
 <rect x="900" y="110" width="560" height="46" rx="8" fill="#d4ead2" stroke="#1f3a68" stroke-width="1.6"/>
@@ -33,17 +34,17 @@
 <text x="60" y="692" font-size="13" font-weight="bold" font-style="normal" text-anchor="start" fill="#1b1b1b">UML diagrams for OpportuNest:</text>
 <text x="70" y="718" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 3–6 sequence diagrams — login, search + bookmark,</text>
 <text x="70" y="740" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">        status update (Observer), add listing (Factory)</text>
-<text x="70" y="762" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 10_activity_diagram — publish + validate a listing</text>
-<text x="70" y="784" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 11_state_machine_diagrams — listing and application status</text>
+<text x="70" y="762" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 10_activity_diagram — publish, review, resubmit a listing</text>
+<text x="70" y="784" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 11_state_machine_diagrams — listing, application, account</text>
 <text x="60" y="892" font-size="12.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#8a2b2b">Stakeholders: System designer, integrators, testers</text>
 <rect x="900" y="580" width="560" height="330" rx="8" fill="#f6eff9" stroke="#1f3a68" stroke-width="1.6"/>
 <rect x="900" y="580" width="560" height="46" rx="8" fill="#e6d6ef" stroke="#1f3a68" stroke-width="1.6"/>
 <text x="920" y="611" font-size="19" font-weight="bold" font-style="normal" text-anchor="start" fill="#1f3a68">Physical view</text>
 <text x="920" y="658" font-size="13" font-weight="normal" font-style="italic" text-anchor="start" fill="#5a5a5a">Where does it run? (nodes, deployment, network)</text>
 <text x="920" y="692" font-size="13" font-weight="bold" font-style="normal" text-anchor="start" fill="#1b1b1b">UML diagrams for OpportuNest:</text>
-<text x="930" y="718" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 8_deployment_diagram — browser PC, Node.js server, MySQL</text>
+<text x="930" y="718" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 8_deployment_diagram — browser PC, Python server, MySQL</text>
 <text x="930" y="740" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="start" fill="#1b1b1b">▪ 13_3_tier_architecture — client / app server / DB server</text>
-<text x="920" y="892" font-size="12.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#8a2b2b">Stakeholders: System engineers, operators (XAMPP + npm start)</text>
+<text x="920" y="892" font-size="12.5" font-weight="bold" font-style="normal" text-anchor="start" fill="#8a2b2b">Stakeholders: System engineers, operators (XAMPP + python app.py)</text>
 <path d="M640,405 L600,440" fill="none" stroke="#1f3a68" stroke-width="2"/>
 <path d="M860,405 L900,440" fill="none" stroke="#1f3a68" stroke-width="2"/>
 <path d="M640,545 L600,580" fill="none" stroke="#1f3a68" stroke-width="2"/>
@@ -51,8 +52,8 @@
 <rect x="610" y="385" width="280" height="180" rx="12" fill="#fff6da" stroke="#b8901f" stroke-width="2"/>
 <text x="750" y="418" font-size="20" font-weight="bold" font-style="normal" text-anchor="middle" fill="#1f3a68">Scenarios</text>
 <text x="750" y="438" font-size="12" font-weight="normal" font-style="italic" text-anchor="middle" fill="#5a5a5a">(use case view, the &quot;+1&quot;)</text>
-<text x="750" y="468" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1b1b1b">1_use_case_diagram</text>
-<text x="750" y="489" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1b1b1b">Student · Club member · Admin</text>
-<text x="750" y="510" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1b1b1b">FR1 – FR7 check the 4 views</text>
+<text x="750" y="468" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1b1b1b">1_use_case_diagram (v3)</text>
+<text x="750" y="489" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1b1b1b">Student · Club Member · Admin</text>
+<text x="750" y="510" font-size="12.5" font-weight="normal" font-style="normal" text-anchor="middle" fill="#1b1b1b">+ Email Service (external)</text>
 <text x="750" y="548" font-size="12.5" font-weight="bold" font-style="normal" text-anchor="middle" fill="#8a2b2b">Stakeholders: all</text>
 </svg>
